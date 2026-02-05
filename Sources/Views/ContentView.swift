@@ -21,7 +21,10 @@ struct ContentView: View {
             .navigationTitle("Foldz")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingAddExpense = true }) {
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        showingAddExpense = true
+                    }) {
                         Image(systemName: "minus.circle")
                     }
                 }
@@ -51,6 +54,7 @@ struct ReadyToAssignBanner: View {
                     .foregroundColor(.secondary)
                 Spacer()
                 Button("Add Income") {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     showingAddIncome = true
                 }
                 .font(.subheadline)

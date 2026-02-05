@@ -37,7 +37,10 @@ struct EnvelopeListView: View {
                 HStack {
                     Text("Envelopes")
                     Spacer()
-                    Button(action: { showingAddEnvelope = true }) {
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        showingAddEnvelope = true
+                    }) {
                         Image(systemName: "plus.circle.fill")
                     }
                     .font(.title3)
@@ -137,51 +140,100 @@ struct SummaryItem: View {
 
 struct EnvelopeRow: View {
     let envelope: Envelope
+    @State private var isPressed = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Icon
-            ZStack {
-                Circle()
-                    .fill(envelope.color.opacity(0.2))
-                    .frame(width: 44, height: 44)
+        VStack(spacing: 0) {
+            // Envelope "flap" - top colored edge
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [envelope.color, envelope.color.opacity(0.8)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 6)
+                .cornerRadius(4, corners: [.topLeft, .topRight])
 
-                Image(systemName: envelope.iconName)
-                    .font(.system(size: 20))
-                    .foregroundColor(envelope.color)
-            }
+            // Main envelope body
+            HStack(spacing: 12) {
+                // Icon with shadow for depth
+                ZStack {
+                    Circle()
+                        .fill(envelope.color.opacity(0.2))
+                        .frame(width: 50, height: 50)
+                        .shadow(color: envelope.color.opacity(0.3), radius: 4, x: 0, y: 2)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(envelope.name)
-                    .font(.body)
+                    Image(systemName: envelope.iconName)
+                        .font(.system(size: 22))
+                        .foregroundColor(envelope.color)
+                }
 
-                HStack {
-                    Text("Budget: \(formatCurrency(envelope.budgetedAmount))")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(envelope.name)
+                        .font(.body)
+                        .fontWeight(.semibold)
 
-                    if envelope.rolloverEnabled {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.caption2)
+                    HStack(spacing: 4) {
+                        Text("Budget:")
+                            .font(.caption)
                             .foregroundColor(.secondary)
+                        Text(formatCurrency(envelope.budgetedAmount))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+
+                        if envelope.rolloverEnabled {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
                     }
                 }
+
+                Spacer()
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Text("💵")
+                            .font(.system(size: 16))
+                        Text(remainingText)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(remainingColor)
+                    }
+
+                    Text(spentText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
             }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(remainingText)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(remainingColor)
-
-                Text(spentText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(.systemBackground))
+                    .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+            )
         }
-        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.secondarySystemBackground))
+                .shadow(color: envelope.color.opacity(0.2), radius: isPressed ? 2 : 6, x: 0, y: isPressed ? 1 : 3)
+        )
+        .scaleEffect(isPressed ? 0.98 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if !isPressed {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        isPressed = true
+                    }
+                }
+                .onEnded { _ in
+                    isPressed = false
+                }
+        )
     }
 
     private var spentAmount: Decimal {

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import Combine
+import UIKit
 
 @MainActor
 class BudgetStore: ObservableObject {
@@ -58,6 +59,10 @@ class BudgetStore: ObservableObject {
             iconName: iconName
         )
         envelopes.append(envelope)
+
+        // Success haptic
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+
         saveData()
     }
 
@@ -91,6 +96,10 @@ class BudgetStore: ObservableObject {
             note: note
         )
         transactions.append(transaction)
+
+        // Success haptic for transaction
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+
         saveData()
     }
 
@@ -119,11 +128,19 @@ class BudgetStore: ObservableObject {
     func addIncome(amount: Decimal, note: String? = nil) {
         let record = IncomeRecord(amount: amount, note: note)
         incomeRecords.append(record)
+
+        // Success haptic for income
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+
         saveData()
     }
 
     func deleteTransaction(_ transaction: Transaction) {
         transactions.removeAll { $0.id == transaction.id }
+
+        // Warning haptic for deletion
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+
         saveData()
     }
 
