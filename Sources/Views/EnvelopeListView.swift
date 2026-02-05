@@ -79,7 +79,7 @@ struct BudgetSummaryRow: View {
 
                     RoundedRectangle(cornerRadius: 4)
                         .fill(progressColor)
-                        .frame(width: progressWidth(in: geometry.size.width))
+                        .frame(width: progressWidth(geometry.size.width))
                 }
             }
             .frame(height: 8)

@@ -34,7 +34,7 @@ struct BudgetPeriodInfo {
             )
 
         case .biweekly:
-            let anchor = anchorDate ?? calendar.date(byAdding: .month, value: -1, from: now)!
+            let anchor = anchorDate ?? calendar.date(byAdding: .month, value: -1, to: now)!
             let weeksSinceAnchor = calendar.dateComponents([.weekOfYear], from: anchor, to: now).weekOfYear ?? 0
             let periodNumber = (weeksSinceAnchor / 2) % 26
             let periodStart = calendar.date(byAdding: .weekOfYear, value: periodNumber * 2, to: anchor)!

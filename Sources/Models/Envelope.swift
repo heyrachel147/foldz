@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct Envelope: Identifiable, Codable, Equatable {
     let id: UUID
