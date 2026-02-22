@@ -4,9 +4,11 @@ struct EnvelopeDetailView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     let envelope: Envelope
 
+    @EnvironmentObject var onboardingManager: OnboardingManager
     @State private var showingAddTransaction = false
     @State private var showingEditEnvelope = false
     @State private var showingDeleteConfirmation = false
+    @State private var transactionToEdit: Transaction?
 
     var body: some View {
         List {
@@ -32,7 +34,7 @@ struct EnvelopeDetailView: View {
                             Text("Budget")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
-                            Text(formatCurrency(envelope.budgetedAmount))
+                            Text(CurrencyFormat.format(envelope.budgetedAmount))
                                 .font(.headline)
                         }
 
@@ -40,7 +42,7 @@ struct EnvelopeDetailView: View {
                             Text("Spent")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
-                            Text(formatCurrency(spentAmount))
+                            Text(CurrencyFormat.format(spentAmount))
                                 .font(.headline)
                                 .foregroundColor(.red)
                         }
@@ -49,7 +51,7 @@ struct EnvelopeDetailView: View {
                             Text("Remaining")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
-                            Text(formatCurrency(remainingAmount))
+                            Text(CurrencyFormat.format(remainingAmount))
                                 .font(.headline)
                                 .foregroundColor(remainingColor)
                         }
@@ -99,13 +101,31 @@ struct EnvelopeDetailView: View {
 
             // Transactions
             Section("Transactions") {
+                if !filteredTransactions.isEmpty && onboardingManager.shouldShowEditTransactionHint {
+                    OnboardingHintCard(
+                        icon: "pencil.circle.fill",
+                        text: "Tap any transaction to edit it",
+                        tintColor: .green,
+                        onDismiss: { onboardingManager.dismissEditTransactionHint() }
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+
                 if filteredTransactions.isEmpty {
                     Text("No transactions yet")
                         .foregroundColor(.secondary)
                         .italic()
                 } else {
                     ForEach(filteredTransactions) { transaction in
-                        TransactionRow(transaction: transaction)
+                        Button {
+                            transactionToEdit = transaction
+                            if !onboardingManager.editTransactionHintDismissed {
+                                onboardingManager.dismissEditTransactionHint()
+                            }
+                        } label: {
+                            TransactionRow(transaction: transaction)
+                        }
                     }
                     .onDelete(perform: deleteTransactions)
                 }
@@ -121,10 +141,15 @@ struct EnvelopeDetailView: View {
         .navigationTitle(envelope.name)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingAddTransaction) {
-            AddTransactionView(envelopeId: envelope.id)
+            AddExpenseView(preselectedEnvelopeId: envelope.id)
+                .environmentObject(budgetStore)
         }
         .sheet(isPresented: $showingEditEnvelope) {
             EditEnvelopeView(envelope: envelope)
+        }
+        .sheet(item: $transactionToEdit) { transaction in
+            EditTransactionView(transaction: transaction)
+                .environmentObject(budgetStore)
         }
         .alert("Delete Envelope?", isPresented: $showingDeleteConfirmation) {
             Button("Cancel", role: .cancel) { }
@@ -137,13 +162,11 @@ struct EnvelopeDetailView: View {
     }
 
     private var spentAmount: Decimal {
-        budgetStore.transactions
-            .filter { $0.envelopeId == envelope.id && $0.isExpense }
-            .reduce(Decimal.zero) { $0 + $1.amount }
+        budgetStore.spentAmount(for: envelope.id)
     }
 
     private var remainingAmount: Decimal {
-        envelope.budgetedAmount - spentAmount
+        budgetStore.remainingAmount(for: envelope)
     }
 
     private var remainingColor: Color {
@@ -173,18 +196,13 @@ struct EnvelopeDetailView: View {
 
     private var progressColor: Color {
         let progressValue = NSDecimalNumber(decimal: progress).doubleValue
-        if progressValue > 1.0 {
-            return .red
-        } else if progressValue > 0.8 {
-            return .orange
-        } else {
-            return .green
-        }
+        if progressValue >= 1.0 { return envelope.color.opacity(0.4) }
+        return envelope.color
     }
 
     private var filteredTransactions: [Transaction] {
         budgetStore.transactions
-            .filter { $0.envelopeId == envelope.id && $0.isExpense }
+            .filter { $0.envelopeId == envelope.id && $0.isExpense && budgetStore.isInCurrentPeriod($0.date) }
             .sorted { $0.date > $1.date }
     }
 
@@ -195,12 +213,6 @@ struct EnvelopeDetailView: View {
         }
     }
 
-    private func formatCurrency(_ amount: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
-    }
 }
 
 struct TransactionRow: View {
@@ -219,18 +231,11 @@ struct TransactionRow: View {
 
             Spacer()
 
-            Text("-\(formatCurrency(transaction.amount))")
+            Text("-\(CurrencyFormat.format(transaction.amount))")
                 .font(.body)
                 .fontWeight(.medium)
                 .foregroundColor(.red)
         }
-    }
-
-    private func formatCurrency(_ amount: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
     }
 }
 

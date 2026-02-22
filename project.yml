@@ -20,8 +20,12 @@ targets:
     platform: iOS
     sources:
       - Sources
-    resources:
-      - Resources
+      - path: Resources
+        buildPhase: resources
+        excludes:
+          - Info.plist
+      - path: Resources/Info.plist
+        buildPhase: none
     settings:
       base:
         INFOPLIST_FILE: Resources/Info.plist

@@ -2,160 +2,152 @@ import SwiftUI
 
 struct EnvelopeListView: View {
     @EnvironmentObject var budgetStore: BudgetStore
+    @EnvironmentObject var onboardingManager: OnboardingManager
+    @EnvironmentObject var storeManager: StoreManager
+    @EnvironmentObject var reviewManager: ReviewRequestManager
     @Binding var showingAddEnvelope: Bool
+
+    @State private var selectedEnvelopeForSpend: Envelope?
+    @State private var selectedEnvelopeForEdit: Envelope?
+    @State private var navigationPath = NavigationPath()
+
+    private var activeEnvelopes: [Envelope] {
+        budgetStore.envelopes.filter { !$0.isArchived }
+    }
 
     var body: some View {
         List {
-            // Summary Section
-            Section {
-                BudgetSummaryRow(
-                    totalBudgeted: budgetStore.totalBudgeted,
-                    totalSpent: budgetStore.totalSpent,
-                    totalRemaining: budgetStore.totalRemaining
-                )
-            }
-
-            // Envelopes Section
-            Section {
-                if budgetStore.envelopes.filter({ !$0.isArchived }).isEmpty {
-                    ContentUnavailableView(
-                        "No Envelopes",
-                        systemImage: "folder.badge.plus",
-                        description: Text("Tap the + button to create your first envelope")
-                    )
-                } else {
-                    ForEach(budgetStore.envelopes.filter { !$0.isArchived }) { envelope in
-                        NavigationLink {
-                            EnvelopeDetailView(envelope: envelope)
-                        } label: {
-                            EnvelopeRow(envelope: envelope)
+            // Onboarding hint card
+            if let hint = onboardingManager.activeListHint, !activeEnvelopes.isEmpty {
+                OnboardingHintCard(
+                    icon: hint == .tapToSpend ? "hand.tap.fill" : "hand.draw.fill",
+                    text: hint == .tapToSpend
+                        ? "Tap any envelope to log a spend"
+                        : "Swipe left on an envelope for more options",
+                    tintColor: hint == .tapToSpend ? .blue : .orange,
+                    animated: hint == .swipeForMore,
+                    onDismiss: {
+                        if hint == .tapToSpend {
+                            onboardingManager.dismissTapHint()
+                        } else {
+                            onboardingManager.dismissSwipeHint()
                         }
                     }
-                    .onDelete(perform: deleteEnvelopes)
-                }
-            } header: {
-                HStack {
-                    Text("Envelopes")
-                    Spacer()
-                    Button(action: {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        showingAddEnvelope = true
-                    }) {
-                        Image(systemName: "plus.circle.fill")
-                    }
-                    .font(.title3)
+                )
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            if activeEnvelopes.isEmpty {
+                ContentUnavailableView(
+                    "No Envelopes",
+                    systemImage: "folder.badge.plus",
+                    description: Text("Tap + to create your first envelope")
+                )
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            } else {
+                ForEach(activeEnvelopes) { envelope in
+                    EnvelopeRow(envelope: envelope)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                            selectedEnvelopeForSpend = envelope
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                budgetStore.deleteEnvelope(envelope)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+
+                            Button {
+                                selectedEnvelopeForEdit = envelope
+                            } label: {
+                                Label("Edit", systemImage: "pencil")
+                            }
+                            .tint(.orange)
+
+                            NavigationLink(value: envelope) {
+                                Label("Details", systemImage: "info.circle")
+                            }
+                            .tint(.blue)
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                 }
             }
-        }
-        .listStyle(.insetGrouped)
-    }
 
-    private func deleteEnvelopes(at offsets: IndexSet) {
-        let activeEnvelopes = budgetStore.envelopes.filter { !$0.isArchived }
-        for index in offsets {
-            let envelope = activeEnvelopes[index]
-            budgetStore.deleteEnvelope(envelope)
+            // Add Envelope card
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                showingAddEnvelope = true
+            } label: {
+                AddEnvelopeCard()
+            }
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+        }
+        .listStyle(.plain)
+        .navigationDestination(for: Envelope.self) { envelope in
+            EnvelopeDetailView(envelope: envelope)
+        }
+        .sheet(item: $selectedEnvelopeForSpend) { envelope in
+            SpendSheet(envelope: envelope)
+                .environmentObject(budgetStore)
+                .environmentObject(onboardingManager)
+                .environmentObject(storeManager)
+                .environmentObject(reviewManager)
+        }
+        .sheet(item: $selectedEnvelopeForEdit) { envelope in
+            EditEnvelopeView(envelope: envelope)
+                .environmentObject(budgetStore)
+        }
+        .onChange(of: selectedEnvelopeForSpend) { _, newValue in
+            if newValue != nil && !onboardingManager.tapHintDismissed {
+                onboardingManager.dismissTapHint()
+            }
         }
     }
 }
 
-struct BudgetSummaryRow: View {
-    let totalBudgeted: Decimal
-    let totalSpent: Decimal
-    let totalRemaining: Decimal
-
+struct AddEnvelopeCard: View {
     var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                SummaryItem(title: "Budgeted", amount: totalBudgeted, color: .primary)
-                Divider()
-                SummaryItem(title: "Spent", amount: totalSpent, color: .red)
-                Divider()
-                SummaryItem(title: "Remaining", amount: totalRemaining, color: .green)
-            }
-
-            // Progress bar
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(.systemGray5))
-
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(progressColor)
-                        .frame(width: progressWidth(geometry.size.width))
-                }
-            }
-            .frame(height: 8)
-        }
-    }
-
-    private var progress: Decimal {
-        guard totalBudgeted > 0 else { return 0 }
-        return totalSpent / totalBudgeted
-    }
-
-    private var progressWidth: (CGFloat) -> CGFloat {
-        { width in
-            let progressValue = NSDecimalNumber(decimal: progress).doubleValue
-            return width * CGFloat(min(progressValue, 1.0))
-        }
-    }
-
-    private var progressColor: Color {
-        let progressValue = NSDecimalNumber(decimal: progress).doubleValue
-        if progressValue > 1.0 {
-            return .red
-        } else if progressValue > 0.8 {
-            return .orange
-        } else {
-            return .green
-        }
-    }
-}
-
-struct SummaryItem: View {
-    let title: String
-    let amount: Decimal
-    let color: Color
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(title)
-                .font(.caption)
+        HStack {
+            Image(systemName: "plus.circle")
+                .font(.system(size: 24))
                 .foregroundColor(.secondary)
-            Text(formatCurrency(amount))
-                .font(.headline)
-                .foregroundColor(color)
-        }
-        .frame(maxWidth: .infinity)
-    }
 
-    private func formatCurrency(_ amount: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
+            Text("Add Envelope")
+                .font(.body)
+                .fontWeight(.medium)
+                .foregroundColor(.secondary)
+
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(
+                    style: StrokeStyle(lineWidth: 2, dash: [8, 4])
+                )
+                .foregroundColor(Color(.systemGray4))
+        )
     }
 }
 
 struct EnvelopeRow: View {
+    @EnvironmentObject var budgetStore: BudgetStore
     let envelope: Envelope
-    @State private var isPressed = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // Envelope "flap" - top colored edge
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [envelope.color, envelope.color.opacity(0.8)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 6)
-                .cornerRadius(4, corners: [.topLeft, .topRight])
-
             // Main envelope body
             HStack(spacing: 12) {
                 // Icon with shadow for depth
@@ -171,17 +163,19 @@ struct EnvelopeRow: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
+                    // Envelope name
                     Text(envelope.name)
                         .font(.body)
                         .fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
+                    // Budget amount
                     HStack(spacing: 4) {
-                        Text("Budget:")
+                        Text(CurrencyFormat.format(envelope.budgetedAmount))
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        Text(formatCurrency(envelope.budgetedAmount))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .lineLimit(1)
 
                         if envelope.rolloverEnabled {
                             Image(systemName: "arrow.triangle.2.circlepath")
@@ -194,80 +188,104 @@ struct EnvelopeRow: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    HStack(spacing: 4) {
-                        Text("💵")
-                            .font(.system(size: 16))
+                    if warningState == .empty {
+                        Text("Empty")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.red.opacity(0.7))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color.red.opacity(0.1))
+                            )
+                    } else {
                         Text(remainingText)
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
                             .foregroundColor(remainingColor)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
 
                     Text(spentText)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.caption2)
+                        .foregroundColor(.secondary.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .layoutPriority(1)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 16)
+
+            // Progress bar at bottom
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(Color(.systemGray5))
+                        .frame(height: 6)
+
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(progressColor)
+                        .frame(width: geometry.size.width * CGFloat(min(usagePercent, 1.0)), height: 6)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(.systemBackground))
-                    .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
-            )
+            .frame(height: 6)
         }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color(.secondarySystemBackground))
-                .shadow(color: envelope.color.opacity(0.2), radius: isPressed ? 2 : 6, x: 0, y: isPressed ? 1 : 3)
-        )
-        .scaleEffect(isPressed ? 0.98 : 1.0)
-        .animation(.easeInOut(duration: 0.15), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !isPressed {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        isPressed = true
-                    }
-                }
-                .onEnded { _ in
-                    isPressed = false
-                }
+                .opacity(warningState == .empty ? 0.5 : 1.0)
+                .shadow(color: envelope.color.opacity(0.2), radius: 6, x: 0, y: 3)
         )
     }
 
     private var spentAmount: Decimal {
-        // Calculate from transactions - will be implemented when we have proper filtering
-        0
+        budgetStore.spentAmount(for: envelope.id)
     }
 
     private var remainingAmount: Decimal {
-        envelope.budgetedAmount - spentAmount
+        budgetStore.remainingAmount(for: envelope)
+    }
+
+    private var usagePercent: Double {
+        let budget = Double(truncating: envelope.budgetedAmount as NSNumber)
+        guard budget > 0 else { return 0 }
+        let spent = Double(truncating: spentAmount as NSNumber)
+        return spent / budget
+    }
+
+    private var warningState: WarningState {
+        if usagePercent >= 1.0 { return .empty }
+        if usagePercent > 0.9 { return .edge }
+        if usagePercent > 0.6 { return .caution }
+        return .safe
     }
 
     private var remainingText: String {
-        formatCurrency(remainingAmount)
+        CurrencyFormat.format(remainingAmount)
     }
 
     private var remainingColor: Color {
-        if remainingAmount < 0 {
-            return .red
-        } else if remainingAmount == 0 {
-            return .orange
-        } else {
-            return .green
+        switch warningState {
+        case .safe: return .green
+        case .caution: return .orange
+        case .edge: return .red
+        case .empty: return .red.opacity(0.7)
         }
     }
 
-    private var spentText: String {
-        "Spent \(formatCurrency(spentAmount))"
+    private var progressColor: Color {
+        if warningState == .empty { return envelope.color.opacity(0.4) }
+        return envelope.color
     }
 
-    private func formatCurrency(_ amount: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
+    enum WarningState {
+        case safe, caution, edge, empty
+    }
+
+    private var spentText: String {
+        "\(CurrencyFormat.format(spentAmount, compact: true)) / \(CurrencyFormat.format(envelope.budgetedAmount, compact: true))"
     }
 }
 
@@ -275,5 +293,8 @@ struct EnvelopeRow: View {
     NavigationStack {
         EnvelopeListView(showingAddEnvelope: .constant(false))
             .environmentObject(BudgetStore())
+            .environmentObject(OnboardingManager())
+            .environmentObject(StoreManager())
+            .environmentObject(ReviewRequestManager())
     }
 }

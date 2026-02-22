@@ -4,12 +4,18 @@ struct AddExpenseView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
 
+    let preselectedEnvelopeId: UUID?
+
     @State private var amount: String = ""
     @State private var selectedEnvelopeId: UUID?
     @State private var note: String = ""
+    @State private var expenseDate: Date = Date()
     @State private var showingSuccess = false
 
-    private let quickAmounts: [Decimal] = [5, 10, 20, 50]
+    init(preselectedEnvelopeId: UUID? = nil) {
+        self.preselectedEnvelopeId = preselectedEnvelopeId
+        self._selectedEnvelopeId = State(initialValue: preselectedEnvelopeId)
+    }
 
     var body: some View {
         NavigationStack {
@@ -20,27 +26,6 @@ struct AddExpenseView: View {
                         TextField("Amount", text: $amount)
                             .keyboardType(.decimalPad)
                     }
-
-                    // Quick amount buttons
-                    HStack(spacing: 12) {
-                        ForEach(quickAmounts, id: \.self) { quickAmount in
-                            Button {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                amount = String(describing: quickAmount)
-                            } label: {
-                                Text("$\(quickAmount)")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .fill(amount == String(describing: quickAmount) ? Color.green.opacity(0.2) : Color.gray.opacity(0.1))
-                                    )
-                                    .foregroundColor(amount == String(describing: quickAmount) ? .green : .primary)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
 
                     Picker("Envelope", selection: $selectedEnvelopeId) {
                         Text("Select envelope").tag(nil as UUID?)
@@ -53,6 +38,8 @@ struct AddExpenseView: View {
                             .tag(envelope.id as UUID?)
                         }
                     }
+
+                    DatePicker("Date", selection: $expenseDate, in: ...Date(), displayedComponents: .date)
                 }
 
                 Section("Note (optional)") {
@@ -64,50 +51,12 @@ struct AddExpenseView: View {
                         HStack {
                             Text("Available:")
                             Spacer()
-                            Text(formatCurrency(envelope.budgetedAmount - spentInEnvelope))
+                            Text(CurrencyFormat.format(envelope.budgetedAmount - spentInEnvelope))
                                 .foregroundColor(availableColor)
                         }
                     }
                 }
 
-                // Swipe-to-pay section with cash animation
-                if canPay {
-                    Section {
-                        VStack(spacing: 16) {
-                            ZStack {
-                                // Cash bills animation
-                                CashAnimationView(amount: decimalAmount)
-                                    .frame(height: 60)
-
-                                // Amount display
-                                VStack(spacing: 4) {
-                                    Spacer()
-                                    HStack {
-                                        Text("💵")
-                                            .font(.system(size: 32))
-                                        Text(formatCurrency(decimalAmount))
-                                            .font(.system(size: 28, weight: .bold))
-                                            .foregroundColor(.green)
-                                    }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .fill(Color(.systemBackground))
-                                            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
-                                    )
-                                }
-                            }
-                            .frame(height: 100)
-
-                            SwipeToPayButton(amount: decimalAmount) {
-                                saveExpense()
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                    }
-                }
             }
             .navigationTitle("Add Expense")
             .navigationBarTitleDisplayMode(.inline)
@@ -117,6 +66,13 @@ struct AddExpenseView: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         dismiss()
                     }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Save") {
+                        saveExpense()
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(!canPay)
                 }
             }
             .overlay {
@@ -136,9 +92,7 @@ struct AddExpenseView: View {
 
     private var spentInEnvelope: Decimal {
         guard let envelope = selectedEnvelope else { return 0 }
-        return budgetStore.transactions
-            .filter { $0.envelopeId == envelope.id && $0.isExpense }
-            .reduce(Decimal.zero) { $0 + $1.amount }
+        return budgetStore.spentAmount(for: envelope.id)
     }
 
     private var availableColor: Color {
@@ -167,7 +121,7 @@ struct AddExpenseView: View {
         // Show success animation
         showingSuccess = true
 
-        budgetStore.addTransaction(amount: expenseAmount, envelopeId: envelopeId, note: note.isEmpty ? nil : note)
+        budgetStore.addTransaction(amount: expenseAmount, envelopeId: envelopeId, note: note.isEmpty ? nil : note, date: expenseDate)
 
         // Dismiss after success animation completes
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -175,12 +129,6 @@ struct AddExpenseView: View {
         }
     }
 
-    private func formatCurrency(_ amount: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
-    }
 }
 
 #Preview {

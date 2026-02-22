@@ -35,48 +35,100 @@ struct EditEnvelopeView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Envelope Details") {
-                    TextField("Name", text: $name)
+            ScrollView {
+                VStack(spacing: 0) {
+                    // Form section for text inputs
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Envelope Details")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .textCase(.uppercase)
+                                .padding(.horizontal)
+                                .padding(.top, 20)
 
-                    HStack {
-                        Text("$")
-                        TextField("Amount", text: $budgetedAmount)
-                            .keyboardType(.decimalPad)
-                    }
-                }
+                            VStack(spacing: 0) {
+                                TextField("Name", text: $name)
+                                    .padding()
+                                    .background(Color(.systemBackground))
 
-                Section("Color") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
-                        ForEach(colors, id: \.self) { color in
-                            ColorButton(
-                                color: color,
-                                isSelected: selectedColor == color,
-                                action: { selectedColor = color }
-                            )
+                                Divider()
+                                    .padding(.leading)
+
+                                HStack {
+                                    Text("$")
+                                    TextField("Amount", text: $budgetedAmount)
+                                        .keyboardType(.decimalPad)
+                                }
+                                .padding()
+                                .background(Color(.systemBackground))
+                            }
+                            .cornerRadius(10)
+                            .padding(.horizontal)
                         }
+                        .background(Color(.systemGroupedBackground))
+                        .padding(.bottom, 20)
                     }
-                    .padding(.vertical, 8)
-                }
 
-                Section("Icon") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
-                        ForEach(icons, id: \.self) { icon in
-                            IconButton(
-                                icon: icon,
-                                color: selectedColor,
-                                isSelected: selectedIcon == icon,
-                                action: { selectedIcon = icon }
-                            )
+                    // Color picker outside Form
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Color")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .textCase(.uppercase)
+                            .padding(.horizontal)
+
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
+                            ForEach(colors, id: \.self) { color in
+                                ColorButton(
+                                    color: color,
+                                    isSelected: selectedColor == color,
+                                    action: { selectedColor = color }
+                                )
+                            }
                         }
+                        .padding(.horizontal)
                     }
-                    .padding(.vertical, 8)
-                }
+                    .padding(.vertical, 16)
+                    .background(Color(.systemGroupedBackground))
+                    .padding(.bottom, 20)
 
-                Section {
-                    Toggle("Rollover leftover to next period", isOn: $rolloverEnabled)
+                    // Icon picker outside Form
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Icon")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .textCase(.uppercase)
+                            .padding(.horizontal)
+
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
+                            ForEach(icons, id: \.self) { icon in
+                                IconButton(
+                                    icon: icon,
+                                    color: selectedColor,
+                                    isSelected: selectedIcon == icon,
+                                    action: { selectedIcon = icon }
+                                )
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .padding(.vertical, 16)
+                    .background(Color(.systemGroupedBackground))
+                    .padding(.bottom, 20)
+
+                    // Rollover toggle
+                    VStack(spacing: 0) {
+                        Toggle("Rollover leftover to next period", isOn: $rolloverEnabled)
+                            .padding()
+                            .background(Color(.systemBackground))
+                            .cornerRadius(10)
+                            .padding(.horizontal)
+                    }
+                    .background(Color(.systemGroupedBackground))
                 }
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Edit Envelope")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

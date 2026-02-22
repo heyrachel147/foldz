@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-struct Envelope: Identifiable, Codable, Equatable {
+struct Envelope: Identifiable, Codable, Equatable, Hashable {
     let id: UUID
     var name: String
     var budgetedAmount: Decimal

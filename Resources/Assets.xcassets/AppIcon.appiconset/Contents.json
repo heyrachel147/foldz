@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+      "filename" : "foldz-app-icon-v1.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
