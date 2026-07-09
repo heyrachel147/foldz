@@ -135,7 +135,7 @@ struct WelcomeSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Groceries")
                             .font(.headline)
-                        Text("$120 left")
+                        Text("\(CurrencyFormat.format(120)) left")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }

@@ -69,10 +69,10 @@ struct SpendSheet: View {
 
                 // SECTION 2: Amount Display (large, prominent)
                 HStack {
-                    Text("$")
+                    Text(currencySymbol)
                         .font(.system(size: 32, weight: .light))
                         .foregroundColor(.secondary)
-                    Text(amount == 0 ? "0" : "\(amount)")
+                    Text(amountDisplayText)
                         .font(.system(size: 64, weight: .bold, design: .rounded))
                         .foregroundColor(.primary)
                         .contentTransition(.numericText())
@@ -217,6 +217,10 @@ struct SpendSheet: View {
         return .green
     }
 
+    private var currencySymbol: String {
+        Locale.autoupdatingCurrent.currencySymbol ?? "$"
+    }
+
     // MARK: - Actions
 
     private func handleSpend() {
@@ -242,6 +246,15 @@ struct SpendSheet: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             dismiss()
         }
+    }
+
+    private var amountDisplayText: String {
+        if amount == 0 {
+            return "0"
+        }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        return formatter.string(from: amount as NSNumber) ?? "\(amount)"
     }
 
     private func executeTransfer(from sourceEnvelopeId: UUID) {

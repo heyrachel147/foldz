@@ -7,16 +7,57 @@ struct PaywallView: View {
     @Environment(\.openURL) var openURL
 
     @State private var selectedProductId: String?
-    @State private var showPrivacyPolicy = false
+    @State private var hasAnimatedYearlyEntry = false
 
-    private let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    private let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+    private let privacyURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/privacy/")!
+    private let termsURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/terms/")!
+    private let supportURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/support/")!
+
+    private var selectedProduct: Product? {
+        guard let selectedProductId else { return nil }
+        return storeManager.products.first(where: { $0.id == selectedProductId })
+    }
+
+    private var subscribeButtonTitle: String {
+        guard let selectedProduct else {
+            return "Loading options..."
+        }
+
+        switch selectedProduct.id {
+        case SubscriptionProduct.yearly.rawValue:
+            return "Start Premium for \(selectedProduct.displayPrice)/year"
+        case SubscriptionProduct.monthly.rawValue:
+            return "Start Premium for \(selectedProduct.displayPrice)/month"
+        case SubscriptionProduct.lifetime.rawValue:
+            return "Unlock Lifetime for \(selectedProduct.displayPrice)"
+        default:
+            return "Subscribe"
+        }
+    }
+
+    private var yearlyMonthlyEquivalentText: String? {
+        guard let yearly = storeManager.yearlyProduct else { return nil }
+
+        let yearlyAmount = NSDecimalNumber(decimal: yearly.price)
+        let monthlyAmount = yearlyAmount.dividing(by: 12)
+
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.locale = Locale.autoupdatingCurrent
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+
+        guard let formatted = formatter.string(from: monthlyAmount) else {
+            return nil
+        }
+
+        return "≈ \(formatted)/month"
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    // Header icon
                     ZStack {
                         Circle()
                             .fill(Color.green.opacity(0.15))
@@ -29,7 +70,6 @@ struct PaywallView: View {
                     .padding(.top, 32)
                     .padding(.bottom, 20)
 
-                    // Headline
                     Text("Foldz Premium")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
                         .padding(.bottom, 8)
@@ -41,7 +81,6 @@ struct PaywallView: View {
                         .padding(.horizontal, 32)
                         .padding(.bottom, 28)
 
-                    // Feature list
                     VStack(spacing: 16) {
                         PaywallFeatureRow(
                             icon: "calendar.badge.clock",
@@ -74,41 +113,74 @@ struct PaywallView: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 28)
 
-                    // Subscription options (2 only)
                     VStack(spacing: 10) {
+                        if let yearly = storeManager.yearlyProduct {
+                            SubscriptionOptionCard(
+                                label: "Yearly",
+                                detail: "\(yearly.displayPrice)/year",
+                                subdetail: yearlyMonthlyEquivalentText,
+                                badge: "Best Value",
+                                isSelected: selectedProductId == yearly.id,
+                                isFeatured: true,
+                                isAnimatedIn: hasAnimatedYearlyEntry
+                            ) {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                selectedProductId = yearly.id
+                            }
+                        }
+
                         if let monthly = storeManager.monthlyProduct {
                             SubscriptionOptionCard(
                                 label: "Monthly",
                                 detail: "\(monthly.displayPrice)/month",
-                                badge: "Recommended",
-                                isSelected: selectedProductId == monthly.id
+                                subdetail: nil,
+                                badge: "Flexible",
+                                isSelected: selectedProductId == monthly.id,
+                                isFeatured: false,
+                                isAnimatedIn: true
                             ) {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 selectedProductId = monthly.id
                             }
                         }
 
-                        if let yearly = storeManager.yearlyProduct {
+                        if let lifetime = storeManager.lifetimeProduct {
                             SubscriptionOptionCard(
-                                label: "Yearly",
-                                detail: "\(yearly.displayPrice)/year",
-                                badge: "Best Value",
-                                isSelected: selectedProductId == yearly.id
+                                label: "Lifetime",
+                                detail: "\(lifetime.displayPrice) one-time",
+                                subdetail: nil,
+                                badge: "One-time purchase",
+                                isSelected: selectedProductId == lifetime.id,
+                                isFeatured: false,
+                                isAnimatedIn: true
                             ) {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                selectedProductId = yearly.id
+                                selectedProductId = lifetime.id
                             }
                         }
                     }
                     .padding(.horizontal, 24)
                     .onAppear {
-                        // Preselect monthly
-                        if selectedProductId == nil {
-                            selectedProductId = storeManager.monthlyProduct?.id
+                        ensureDefaultSelection()
+
+                        if !hasAnimatedYearlyEntry {
+                            withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) {
+                                hasAnimatedYearlyEntry = true
+                            }
                         }
                     }
+                    .onChange(of: storeManager.products.count) { _, _ in
+                        ensureDefaultSelection()
+                    }
 
-                    // Error message
+                    if storeManager.hasAttemptedProductLoad && storeManager.products.isEmpty {
+                        Text("Products unavailable. Please try again later.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.top, 8)
+                            .padding(.horizontal, 24)
+                    }
+
                     if let error = storeManager.errorMessage {
                         Text(error)
                             .font(.caption)
@@ -117,13 +189,10 @@ struct PaywallView: View {
                             .padding(.horizontal, 24)
                     }
 
-                    // Subscribe button + footer
                     VStack(spacing: 12) {
                         Button {
                             Task {
-                                guard let productId = selectedProductId,
-                                      let product = storeManager.products.first(where: { $0.id == productId })
-                                else { return }
+                                guard let product = selectedProduct else { return }
                                 await storeManager.purchase(product)
                                 if storeManager.isPremium {
                                     dismiss()
@@ -135,19 +204,23 @@ struct PaywallView: View {
                                     ProgressView()
                                         .tint(.white)
                                 } else {
-                                    Text("Upgrade to Premium")
+                                    Text(subscribeButtonTitle)
                                 }
                             }
                             .font(.system(size: 18, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(selectedProductId != nil ? Color.green : Color.gray)
+                            .background(selectedProduct != nil ? Color.green : Color.gray)
                             .foregroundColor(.white)
                             .cornerRadius(14)
                         }
-                        .disabled(selectedProductId == nil || storeManager.purchaseInProgress)
+                        .disabled(selectedProduct == nil || storeManager.purchaseInProgress)
 
-                        // Not now
+                        Text("Cancel anytime in your Apple ID settings.")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+
                         Button {
                             dismiss()
                         } label: {
@@ -156,18 +229,10 @@ struct PaywallView: View {
                                 .foregroundColor(.secondary)
                         }
 
-                        // Footer message
-                        Text("No ads. No tracking. Your data stays on your device.")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 4)
-
-                        // Restore purchases
                         Button {
                             Task {
-                                await storeManager.restorePurchases()
-                                if storeManager.isPremium {
+                                let outcome = await storeManager.restorePurchases()
+                                if case .restored = outcome {
                                     dismiss()
                                 }
                             }
@@ -177,7 +242,6 @@ struct PaywallView: View {
                                 .foregroundColor(.secondary)
                         }
 
-                        // Legal links (in-app)
                         HStack(spacing: 16) {
                             Button {
                                 openURL(termsURL)
@@ -190,30 +254,36 @@ struct PaywallView: View {
                             Text("·").foregroundColor(.secondary)
 
                             Button {
-                                showPrivacyPolicy = true
+                                openURL(privacyURL)
                             } label: {
                                 Text("Privacy Policy")
                                     .font(.caption2)
                                     .foregroundColor(.secondary)
                             }
-                        }
-                        .padding(.top, 4)
 
-                        VStack(spacing: 6) {
-                            Text("Subscriptions auto-renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your Apple ID subscriptions settings.")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
+                            Text("·").foregroundColor(.secondary)
 
                             Button {
-                                openURL(manageSubscriptionsURL)
+                                openURL(supportURL)
                             } label: {
-                                Text("Manage Subscriptions")
+                                Text("Support")
                                     .font(.caption2)
                                     .foregroundColor(.secondary)
                             }
                         }
                         .padding(.top, 4)
+
+                        Text("No ads. No tracking. Your data stays on your device.")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 2)
+
+                        Text("Subscriptions auto-renew unless canceled at least 24 hours before the end of the current period.")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 4)
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 24)
@@ -229,107 +299,39 @@ struct PaywallView: View {
                     .foregroundColor(.secondary)
                 }
             }
-            .sheet(isPresented: $showPrivacyPolicy) {
-                PrivacyPolicyView()
-            }
         }
     }
-}
 
-// MARK: - Privacy Policy View
-
-struct PrivacyPolicyView: View {
-    @Environment(\.dismiss) var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("Privacy Policy")
-                        .font(.title)
-                        .fontWeight(.bold)
-
-                    Text("Last Updated: February 15, 2026")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    PrivacySection(title: "What We Collect") {
-                        Text("Foldz collects NOTHING. All your data stays on your device.")
-                            .font(.body)
-                    }
-
-                    PrivacySection(title: "Personal Information") {
-                        Text("We do not collect your name, email, phone number, or any personal information.")
-                    }
-
-                    PrivacySection(title: "Financial Data") {
-                        Text("We do not access, collect, or sync with your bank accounts, credit cards, or financial accounts.")
-                    }
-
-                    PrivacySection(title: "Location Data") {
-                        Text("We do not track or collect your location information.")
-                    }
-
-                    PrivacySection(title: "Device Information") {
-                        Text("We do not collect device identifiers, IP addresses, or advertising identifiers.")
-                    }
-
-                    PrivacySection(title: "Third-Party Services") {
-                        Text("Foldz does not use analytics, crash reporting, advertising networks, or any third-party services that collect data.")
-                    }
-
-                    PrivacySection(title: "Subscriptions") {
-                        Text("Payments are processed by Apple. We do not receive or store your payment information.")
-                    }
-
-                    PrivacySection(title: "Data Storage") {
-                        Text("All data is stored locally on your device using iOS UserDefaults. We never transmit data to any server. Your device backups may include this data if iOS backups are enabled.")
-                    }
-
-                    Text("Contact us at support@foldz.app with questions.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .padding(.top)
-                }
-                .padding(20)
-            }
-            .navigationTitle("Privacy Policy")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
-            }
-        }
+    private func ensureDefaultSelection() {
+        guard selectedProductId == nil else { return }
+        selectedProductId = storeManager.yearlyProduct?.id ?? storeManager.monthlyProduct?.id ?? storeManager.lifetimeProduct?.id
     }
 }
-
-private struct PrivacySection<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-
-            content()
-                .font(.body)
-                .foregroundColor(.secondary)
-        }
-    }
-}
-
-// MARK: - Subscription Option Card
 
 private struct SubscriptionOptionCard: View {
     let label: String
     let detail: String
+    let subdetail: String?
     var badge: String? = nil
     let isSelected: Bool
+    let isFeatured: Bool
+    let isAnimatedIn: Bool
     let onTap: () -> Void
+
+    @State private var pulse = false
+
+    private var badgeColor: Color {
+        switch badge {
+        case "Best Value":
+            return .orange
+        case "Flexible":
+            return .green
+        case "One-time purchase":
+            return .blue
+        default:
+            return .gray
+        }
+    }
 
     var body: some View {
         Button(action: onTap) {
@@ -348,15 +350,19 @@ private struct SubscriptionOptionCard: View {
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(
-                                    Capsule().fill(badge == "Best Value" ? Color.orange : Color.green)
-                                )
+                                .background(Capsule().fill(badgeColor))
                         }
                     }
 
                     Text(detail)
                         .font(.caption)
                         .foregroundColor(.secondary)
+
+                    if let subdetail {
+                        Text(subdetail)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
 
                 Spacer()
@@ -375,17 +381,46 @@ private struct SubscriptionOptionCard: View {
             .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isSelected ? Color.green.opacity(0.08) : Color(.secondarySystemBackground))
+                    .fill(cardFillColor)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isSelected ? Color.green.opacity(0.3) : Color.clear, lineWidth: 1.5)
+                    .strokeBorder(cardBorderColor, lineWidth: isFeatured ? 2 : 1.5)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(isFeatured ? Color.green.opacity(pulse ? 0.2 : 0.5) : .clear, lineWidth: 2)
+            )
+            .scaleEffect(cardScale)
+            .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
+            .animation(.spring(response: 0.45, dampingFraction: 0.78), value: isAnimatedIn)
+        }
+        .onAppear {
+            if isFeatured {
+                pulse = true
+            }
         }
     }
-}
 
-// MARK: - Feature Row
+    private var cardFillColor: Color {
+        if isFeatured {
+            return Color.green.opacity(isSelected ? 0.14 : 0.08)
+        }
+        return isSelected ? Color.green.opacity(0.08) : Color(.secondarySystemBackground)
+    }
+
+    private var cardBorderColor: Color {
+        if isFeatured {
+            return Color.green.opacity(isSelected ? 0.7 : 0.45)
+        }
+        return isSelected ? Color.green.opacity(0.3) : Color.clear
+    }
+
+    private var cardScale: CGFloat {
+        let featuredScale: CGFloat = isFeatured ? 1.02 : 1.0
+        return featuredScale * (isFeatured && !isAnimatedIn ? 0.96 : 1.0)
+    }
+}
 
 private struct PaywallFeatureRow: View {
     let icon: String

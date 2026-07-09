@@ -14,10 +14,18 @@ class BudgetStore: ObservableObject {
     @Published var selectedPeriod: BudgetPeriodInfo = BudgetPeriodInfo.current(period: .monthly)
     @Published var isPremium: Bool = false
 
-    private let userDefaultsKey = "foldz_budget_data"
+    private let legacyUserDefaultsKey = "foldz_budget_data"
     private let hasRunBeforeKey = "foldz_has_run_before"
+    private let migrationCompleteKey = "foldz_data_file_migration_complete"
+    private let persistence: BudgetPersistence
+    private let userDefaults: UserDefaults
 
-    init() {
+    init(
+        persistence: BudgetPersistence = FileBudgetPersistence(),
+        userDefaults: UserDefaults = .standard
+    ) {
+        self.persistence = persistence
+        self.userDefaults = userDefaults
         loadData()
         generateRecurringIncome()
     }
@@ -418,49 +426,94 @@ class BudgetStore: ObservableObject {
     // MARK: - Persistence
 
     private func loadData() {
-        guard let data = UserDefaults.standard.data(forKey: userDefaultsKey) else {
-            // First launch - create default envelopes
-            if !UserDefaults.standard.bool(forKey: hasRunBeforeKey) {
-                createDefaultEnvelopes()
-                UserDefaults.standard.set(true, forKey: hasRunBeforeKey)
-                saveData()
-            }
+        if let fileData = try? persistence.load(),
+           let storedData = decodeStoredData(from: fileData) {
+            apply(storedData)
             return
         }
 
-        do {
-            let decoder = JSONDecoder()
-            let storedData = try decoder.decode(StoredData.self, from: data)
-            envelopes = storedData.envelopes
-            transactions = storedData.transactions
-            incomeRecords = storedData.incomeRecords
-            budgetPeriod = storedData.budgetPeriod
-            periodAnchorDate = storedData.periodAnchorDate
-            weekStart = storedData.weekStart ?? .monday
-            isPremium = storedData.isPremium
-            selectedPeriod = BudgetPeriodInfo.current(period: budgetPeriod, anchorDate: periodAnchorDate, weekStart: weekStart)
-        } catch {
-            print("Failed to load data: \(error)")
+        if let migrated = loadLegacyDataAndPersist() {
+            apply(migrated)
+            return
+        }
+
+        // First launch - create default envelopes
+        if !userDefaults.bool(forKey: hasRunBeforeKey) {
+            createDefaultEnvelopes()
+            userDefaults.set(true, forKey: hasRunBeforeKey)
+            saveData()
         }
     }
 
     private func saveData() {
         do {
-            let storedData = StoredData(
+            let storedData = StoredDataV2(
                 envelopes: envelopes,
                 transactions: transactions,
                 incomeRecords: incomeRecords,
                 budgetPeriod: budgetPeriod,
                 periodAnchorDate: periodAnchorDate,
-                weekStart: weekStart,
-                isPremium: isPremium
+                weekStart: weekStart
             )
-            let encoder = JSONEncoder()
-            let data = try encoder.encode(storedData)
-            UserDefaults.standard.set(data, forKey: userDefaultsKey)
+            let envelope = StoredDataEnvelope(version: StoredDataEnvelope.currentVersion, data: storedData)
+            let data = try JSONEncoder().encode(envelope)
+            try persistence.save(data)
         } catch {
             print("Failed to save data: \(error)")
         }
+    }
+
+    private func apply(_ storedData: StoredDataV2) {
+        envelopes = storedData.envelopes
+        transactions = storedData.transactions
+        incomeRecords = storedData.incomeRecords
+        budgetPeriod = storedData.budgetPeriod
+        periodAnchorDate = storedData.periodAnchorDate
+        weekStart = storedData.weekStart
+        selectedPeriod = BudgetPeriodInfo.current(period: budgetPeriod, anchorDate: periodAnchorDate, weekStart: weekStart)
+    }
+
+    private func decodeStoredData(from data: Data) -> StoredDataV2? {
+        let decoder = JSONDecoder()
+
+        if let envelope = try? decoder.decode(StoredDataEnvelope.self, from: data),
+           envelope.version == StoredDataEnvelope.currentVersion {
+            return envelope.data
+        }
+
+        if let v2 = try? decoder.decode(StoredDataV2.self, from: data) {
+            return v2
+        }
+
+        if let v1 = try? decoder.decode(StoredDataV1.self, from: data) {
+            return StoredDataV2(from: v1)
+        }
+
+        return nil
+    }
+
+    private func loadLegacyDataAndPersist() -> StoredDataV2? {
+        if userDefaults.bool(forKey: migrationCompleteKey) {
+            return nil
+        }
+
+        guard let legacyData = userDefaults.data(forKey: legacyUserDefaultsKey),
+              let decoded = decodeStoredData(from: legacyData) else {
+            userDefaults.set(true, forKey: migrationCompleteKey)
+            return nil
+        }
+
+        do {
+            let envelope = StoredDataEnvelope(version: StoredDataEnvelope.currentVersion, data: decoded)
+            let encoded = try JSONEncoder().encode(envelope)
+            try persistence.save(encoded)
+            userDefaults.removeObject(forKey: legacyUserDefaultsKey)
+            userDefaults.set(true, forKey: migrationCompleteKey)
+        } catch {
+            print("Failed migrating legacy data: \(error)")
+        }
+
+        return decoded
     }
 }
 
@@ -488,12 +541,53 @@ struct IncomeRecord: Identifiable, Codable, Equatable {
     }
 }
 
-struct StoredData: Codable {
+struct StoredDataEnvelope: Codable {
+    static let currentVersion = 2
+
+    var version: Int
+    var data: StoredDataV2
+}
+
+struct StoredDataV2: Codable {
+    var envelopes: [Envelope]
+    var transactions: [Transaction]
+    var incomeRecords: [IncomeRecord]
+    var budgetPeriod: BudgetPeriod
+    var periodAnchorDate: Date?
+    var weekStart: WeekStart
+
+    init(
+        envelopes: [Envelope],
+        transactions: [Transaction],
+        incomeRecords: [IncomeRecord],
+        budgetPeriod: BudgetPeriod,
+        periodAnchorDate: Date?,
+        weekStart: WeekStart = .monday
+    ) {
+        self.envelopes = envelopes
+        self.transactions = transactions
+        self.incomeRecords = incomeRecords
+        self.budgetPeriod = budgetPeriod
+        self.periodAnchorDate = periodAnchorDate
+        self.weekStart = weekStart
+    }
+
+    init(from v1: StoredDataV1) {
+        self.envelopes = v1.envelopes
+        self.transactions = v1.transactions
+        self.incomeRecords = v1.incomeRecords
+        self.budgetPeriod = v1.budgetPeriod
+        self.periodAnchorDate = v1.periodAnchorDate
+        self.weekStart = v1.weekStart ?? .monday
+    }
+}
+
+struct StoredDataV1: Codable {
     var envelopes: [Envelope]
     var transactions: [Transaction]
     var incomeRecords: [IncomeRecord]
     var budgetPeriod: BudgetPeriod
     var periodAnchorDate: Date?
     var weekStart: WeekStart?
-    var isPremium: Bool
+    var isPremium: Bool?
 }

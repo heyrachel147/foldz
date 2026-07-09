@@ -3,23 +3,50 @@ import SwiftUI
 // MARK: - Currency Formatting
 
 enum CurrencyFormat {
-    /// Format a Decimal as USD currency.
+    private static var formatterCache: [String: NumberFormatter] = [:]
+    private static let formatterLock = NSLock()
+
+    /// Format a Decimal as locale currency.
     /// - Parameters:
     ///   - amount: The amount to format
     ///   - compact: If true, drops cents on whole numbers (e.g. "$200" instead of "$200.00")
     /// - Returns: Formatted currency string (e.g. "$142.50" or "$200")
     static func format(_ amount: Decimal, compact: Bool = false) -> String {
+        let rounded = NSDecimalNumber(decimal: amount).doubleValue
+        let isWhole = rounded == rounded.rounded(.towardZero) && rounded.truncatingRemainder(dividingBy: 1) == 0
+        let hideFractionDigits = compact && isWhole
+        let formatter = formatter(hideFractionDigits: hideFractionDigits)
+
+        if let result = formatter.string(from: amount as NSDecimalNumber) {
+            return result
+        }
+        return "0.00"
+    }
+
+    private static func formatter(hideFractionDigits: Bool) -> NumberFormatter {
+        let locale = Locale.autoupdatingCurrent
+        let overrideCode = AppSettings.currencyCodeOverride
+        let key = "\(locale.identifier)|\(overrideCode ?? "none")|\(hideFractionDigits)"
+
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+
+        if let cached = formatterCache[key] {
+            return cached
+        }
+
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        formatter.currencySymbol = "$"
-        if compact {
-            let rounded = NSDecimalNumber(decimal: amount).doubleValue
-            if rounded == rounded.rounded(.towardZero) && rounded.truncatingRemainder(dividingBy: 1) == 0 {
-                formatter.maximumFractionDigits = 0
-            }
+        formatter.locale = locale
+        if let overrideCode {
+            formatter.currencyCode = overrideCode
         }
-        return formatter.string(from: amount as NSDecimalNumber) ?? "$0.00"
+        if hideFractionDigits {
+            formatter.minimumFractionDigits = 0
+            formatter.maximumFractionDigits = 0
+        }
+        formatterCache[key] = formatter
+        return formatter
     }
 }
 

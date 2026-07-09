@@ -16,7 +16,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 // Premium section
-                if !budgetStore.isPremium {
+                if !storeManager.isPremium {
                     Section {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -33,7 +33,7 @@ struct SettingsView: View {
                                         .font(.body)
                                         .fontWeight(.semibold)
                                         .foregroundColor(.primary)
-                                    Text("Advanced periods · Ad-free · Support development")
+                                    Text("Advanced periods · CSV export · Support development")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
@@ -71,7 +71,7 @@ struct SettingsView: View {
                 Section("Data") {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        if budgetStore.isPremium {
+                        if storeManager.isPremium {
                             showingExport = true
                         } else {
                             showingPaywall = true
@@ -94,7 +94,7 @@ struct SettingsView: View {
 
                             Spacer()
 
-                            if !budgetStore.isPremium {
+                            if !storeManager.isPremium {
                                 Image(systemName: "lock.fill")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
@@ -105,7 +105,7 @@ struct SettingsView: View {
 
                 Section("Budget Period") {
                     ForEach(BudgetPeriod.allCases, id: \.self) { period in
-                        let isLocked = !budgetStore.isPremium && period != .monthly
+                        let isLocked = !storeManager.isPremium && period != .monthly
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             if isLocked {
@@ -158,7 +158,7 @@ struct SettingsView: View {
                     }
                 }
 
-                if budgetStore.isPremium {
+                if storeManager.isPremium {
                     Section("Week Starts On") {
                         ForEach(WeekStart.allCases, id: \.self) { day in
                             Button {
@@ -260,6 +260,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showingExport) {
                 ExportView()
                     .environmentObject(budgetStore)
+            }
+            .task {
+                await storeManager.updateSubscriptionStatus()
             }
         }
     }
