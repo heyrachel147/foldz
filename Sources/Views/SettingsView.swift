@@ -8,9 +8,13 @@ struct SettingsView: View {
 
     @State private var showingPaywall = false
     @State private var showingExport = false
+    @State private var paywallContext: PaywallView.Context = .generic
 
     // TODO: Replace with the live App Store ID before release.
     private let appStoreURL = URL(string: "https://apps.apple.com/app/id0000000000")!
+    private let privacyURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/privacy/")!
+    private let termsURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/terms/")!
+    private let supportURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/support/")!
 
     var body: some View {
         NavigationStack {
@@ -20,6 +24,7 @@ struct SettingsView: View {
                     Section {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            paywallContext = .generic
                             showingPaywall = true
                         } label: {
                             HStack(spacing: 12) {
@@ -74,6 +79,7 @@ struct SettingsView: View {
                         if storeManager.isPremium {
                             showingExport = true
                         } else {
+                            paywallContext = .export
                             showingPaywall = true
                         }
                     } label: {
@@ -109,6 +115,7 @@ struct SettingsView: View {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             if isLocked {
+                                paywallContext = .period
                                 showingPaywall = true
                             } else {
                                 budgetStore.setBudgetPeriod(period)
@@ -182,6 +189,7 @@ struct SettingsView: View {
                     Section("Week Starts On") {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            paywallContext = .weekStart
                             showingPaywall = true
                         } label: {
                             HStack(spacing: 12) {
@@ -227,6 +235,57 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Legal") {
+                    Button {
+                        openURL(privacyURL)
+                    } label: {
+                        HStack {
+                            Image(systemName: "lock.shield")
+                                .foregroundColor(.green)
+                                .frame(width: 28)
+                            Text("Privacy Policy")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .accessibilityHint("Opens the Foldz Privacy Policy in your browser.")
+
+                    Button {
+                        openURL(termsURL)
+                    } label: {
+                        HStack {
+                            Image(systemName: "doc.text")
+                                .foregroundColor(.blue)
+                                .frame(width: 28)
+                            Text("Terms of Use")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    Button {
+                        openURL(supportURL)
+                    } label: {
+                        HStack {
+                            Image(systemName: "questionmark.circle")
+                                .foregroundColor(.orange)
+                                .frame(width: 28)
+                            Text("Support")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+
                 Section("Support") {
                     Button {
                         openURL(appStoreURL)
@@ -254,7 +313,7 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showingPaywall) {
-                PaywallView()
+                PaywallView(context: paywallContext)
                     .environmentObject(storeManager)
             }
             .sheet(isPresented: $showingExport) {

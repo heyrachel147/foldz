@@ -8,8 +8,18 @@ class OnboardingManager: ObservableObject {
     @AppStorage("foldz_hint_spend_sheet_dismissed") var spendSheetHintDismissed: Bool = false
     @AppStorage("foldz_hint_edit_transaction_dismissed") var editTransactionHintDismissed: Bool = false
     @AppStorage("foldz_hint_view_income_dismissed") var viewIncomeHintDismissed: Bool = false
+    // v2 funnel: flag the first-spend demo completion. Shown as a floating
+    // overlay on the first envelope until the user logs their first transaction.
+    @AppStorage("foldz_first_spend_demo_completed") var didCompleteFirstSpendDemo: Bool = false
 
     var shouldShowWelcome: Bool { !welcomeSeen }
+
+    /// True when the demo overlay should be shown — i.e. the user has
+    /// completed onboarding AND has at least one envelope AND hasn't logged
+    /// any transactions yet.
+    func shouldShowFirstSpendDemo(hasEnvelopes: Bool, hasTransactions: Bool) -> Bool {
+        welcomeSeen && hasEnvelopes && !hasTransactions && !didCompleteFirstSpendDemo
+    }
 
     var activeListHint: ListHint? {
         if !tapHintDismissed { return .tapToSpend }
@@ -68,5 +78,14 @@ class OnboardingManager: ObservableObject {
         spendSheetHintDismissed = false
         editTransactionHintDismissed = false
         viewIncomeHintDismissed = false
+        didCompleteFirstSpendDemo = false
+    }
+
+    /// Mark the first-spend demo as complete. Called from SpendSheet after
+    /// the first transaction lands.
+    func markFirstSpendDemoCompleted() {
+        withAnimation(.easeOut(duration: 0.3)) {
+            didCompleteFirstSpendDemo = true
+        }
     }
 }

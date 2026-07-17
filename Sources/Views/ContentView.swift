@@ -4,10 +4,15 @@ struct ContentView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @EnvironmentObject var onboardingManager: OnboardingManager
     @EnvironmentObject var storeManager: StoreManager
+    @StateObject private var reviewManager = ReviewRequestManager()
     @State private var showingAddIncome = false
     @State private var showingAddEnvelope = false
     @State private var showingSettings = false
     @State private var showingIncomeList = false
+    #if DEBUG
+    @State private var debugShowPaywall = false
+    @State private var debugShowSpendSheet = false
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -33,6 +38,19 @@ struct ContentView: View {
                     )
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
+                }
+
+                // v2: first-spend demo overlay
+                if onboardingManager.shouldShowFirstSpendDemo(
+                    hasEnvelopes: !budgetStore.envelopes.isEmpty,
+                    hasTransactions: !budgetStore.transactions.isEmpty
+                ), let firstEnvelope = budgetStore.envelopes.first(where: { !$0.isArchived }) {
+                    FirstSpendDemoOverlay(envelopeName: firstEnvelope.name) {
+                        onboardingManager.dismissTapHint()
+                        onboardingManager.markFirstSpendDemoCompleted()
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 6)
                 }
 
                 // Envelope List
@@ -109,7 +127,35 @@ struct ContentView: View {
                     onboardingManager.dismissWelcome()
                 })
                 .environmentObject(budgetStore)
+                .environmentObject(storeManager)
             }
+            #if DEBUG
+            .sheet(isPresented: $debugShowPaywall) {
+                PaywallView()
+                    .environmentObject(storeManager)
+            }
+            .sheet(isPresented: $debugShowSpendSheet) {
+                if let first = budgetStore.envelopes.first {
+                    SpendSheet(envelope: first)
+                        .environmentObject(budgetStore)
+                        .environmentObject(onboardingManager)
+                        .environmentObject(storeManager)
+                }
+            }
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if args.contains("-showPaywall") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        debugShowPaywall = true
+                    }
+                }
+                if args.contains("-showSpendSheet") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        debugShowSpendSheet = true
+                    }
+                }
+            }
+            #endif
         }
     }
 }

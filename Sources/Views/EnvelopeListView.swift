@@ -44,7 +44,7 @@ struct EnvelopeListView: View {
                 ContentUnavailableView(
                     "No Envelopes",
                     systemImage: "folder.badge.plus",
-                    description: Text("Tap + to create your first envelope")
+                    description: Text("Tap Start here to set up your first budget")
                 )
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
@@ -81,16 +81,39 @@ struct EnvelopeListView: View {
                 }
             }
 
-            // Add Envelope card
-            Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                showingAddEnvelope = true
-            } label: {
-                AddEnvelopeCard()
+            // v2: "Start here" button for users who skip the welcome or
+            // deep-link into the app with no envelopes yet.
+            if budgetStore.envelopes.isEmpty {
+                Button {
+                    onboardingManager.welcomeSeen = false
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Start here")
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(Color.green)
+                    .foregroundColor(.white)
+                    .cornerRadius(14)
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24))
+            } else {
+                // Add Envelope card
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    showingAddEnvelope = true
+                } label: {
+                    AddEnvelopeCard()
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
             }
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
         }
         .listStyle(.plain)
         .navigationDestination(for: Envelope.self) { envelope in

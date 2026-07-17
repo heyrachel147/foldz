@@ -142,7 +142,7 @@ struct SpendSheet: View {
             }
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(ProcessInfo.processInfo.arguments.contains("-screenshotCleanMode") ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
         .alert("Enter Amount", isPresented: $showingExactAmount) {
             TextField("0.00", text: $exactAmountText)
@@ -237,6 +237,11 @@ struct SpendSheet: View {
 
         if onboardingManager.shouldShowSpendSheetHint {
             onboardingManager.dismissSpendSheetHint()
+        }
+
+        // v2 funnel: first-spend demo completion.
+        if !onboardingManager.didCompleteFirstSpendDemo {
+            onboardingManager.markFirstSpendDemoCompleted()
         }
 
         showingSuccess = true

@@ -2,12 +2,44 @@ import SwiftUI
 import StoreKit
 
 struct PaywallView: View {
+    /// Why the paywall was opened. Drives the headline + sub-headline copy.
+    enum Context {
+        case generic
+        case period     // user tapped a locked Weekly/Bi-weekly period
+        case weekStart  // user tapped the locked Week Start day
+        case export     // user tapped Export CSV
+
+        var headline: String {
+            switch self {
+            case .generic:    return "Foldz Premium"
+            case .period:     return "Get paid every 2 weeks?"
+            case .weekStart:  return "Start weeks your way"
+            case .export:     return "Your data, your way"
+            }
+        }
+
+        var subheadline: String {
+            switch self {
+            case .generic:    return "Budget with more control.\nSupport independent development."
+            case .period:     return "Foldz Premium matches your real pay cycle — weekly and bi-weekly periods."
+            case .weekStart:  return "Choose Monday or Sunday for your week. Premium makes it yours."
+            case .export:     return "Export every transaction to CSV anytime. Your budget, your files."
+            }
+        }
+    }
+
     @EnvironmentObject var storeManager: StoreManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
 
     @State private var selectedProductId: String?
     @State private var hasAnimatedYearlyEntry = false
+
+    let context: Context
+
+    init(context: Context = .generic) {
+        self.context = context
+    }
 
     private let privacyURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/privacy/")!
     private let termsURL = URL(string: "https://www.sparkbytdigital.com/apps/foldz/terms/")!
@@ -70,11 +102,11 @@ struct PaywallView: View {
                     .padding(.top, 32)
                     .padding(.bottom, 20)
 
-                    Text("Foldz Premium")
+                    Text(context.headline)
                         .font(.system(size: 28, weight: .bold, design: .rounded))
                         .padding(.bottom, 8)
 
-                    Text("Budget with more control.\nSupport independent development.")
+                    Text(context.subheadline)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
