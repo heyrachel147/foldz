@@ -17,7 +17,7 @@ struct OnboardingHintCard: View {
 
             Text(text)
                 .font(.subheadline)
-                .foregroundColor(.primary)
+                .foregroundColor(BrandColors.sageDeep)
 
             Spacer()
 
@@ -41,9 +41,9 @@ struct OnboardingHintCard: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.sageMuted)
                     .padding(6)
-                    .background(Circle().fill(Color(.systemGray5)))
+                    .background(Circle().fill(BrandColors.divider))
             }
         }
         .padding(.horizontal, 14)

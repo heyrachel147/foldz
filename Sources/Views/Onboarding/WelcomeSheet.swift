@@ -60,6 +60,7 @@ struct WelcomeSheet: View {
                     ))
             }
         }
+        .background(BrandColors.cream)
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
         .interactiveDismissDisabled()
@@ -91,21 +92,22 @@ struct WelcomeSheet: View {
             // Icon
             ZStack {
                 Circle()
-                    .fill(Color.blue.opacity(0.15))
+                    .fill(BrandColors.sageAccent.opacity(0.18))
                     .frame(width: 80, height: 80)
                 Image(systemName: "calendar")
                     .font(.system(size: 36))
-                    .foregroundColor(.blue)
+                    .foregroundColor(BrandColors.sage)
             }
             .padding(.bottom, 20)
 
             Text("Choose your budget period")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(BrandColors.sageDeep)
                 .padding(.bottom, 8)
 
             Text("How often do you want to reset your spending?")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.sageMid)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 28)
@@ -144,8 +146,8 @@ struct WelcomeSheet: View {
                         .font(.system(size: 18, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Color.green)
-                        .foregroundColor(.white)
+                        .background(BrandColors.sage)
+                        .foregroundColor(BrandColors.cream)
                         .cornerRadius(14)
                 }
 
@@ -158,7 +160,7 @@ struct WelcomeSheet: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
                 }
             }
             .padding(.horizontal, 24)
@@ -185,22 +187,22 @@ struct WelcomeSheet: View {
 
             ZStack {
                 Circle()
-                    .fill(Color.green.opacity(0.15))
+                    .fill(BrandColors.sageAccent.opacity(0.18))
                     .frame(width: 80, height: 80)
-                Image(systemName: "dollarsign.circle.fill")
-                    .font(.system(size: 36))
-                    .foregroundColor(.green)
+                BrandMascot(.medium)
+                    .frame(width: 70, height: 70)
             }
             .padding(.bottom, 20)
 
             Text("Your money, your currency")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(BrandColors.sageDeep)
                 .padding(.bottom, 8)
                 .multilineTextAlignment(.center)
 
             Text("We'll use this for all your envelope amounts.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.sageMid)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 24)
@@ -216,25 +218,25 @@ struct WelcomeSheet: View {
                                 Text(currency.symbol)
                                     .font(.system(size: 18, weight: .bold, design: .rounded))
                                     .frame(width: 36, alignment: .leading)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(BrandColors.sageDeep)
 
                                 Text(currency.name)
                                     .font(.subheadline)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(BrandColors.sageDeep)
 
                                 Spacer()
 
                                 Text(currency.code)
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.sageMid)
 
                                 if selectedCurrencyCode == currency.code {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(.green)
+                                        .foregroundColor(BrandColors.sage)
                                         .font(.system(size: 18))
                                 } else {
                                     Circle()
-                                        .strokeBorder(Color(.systemGray4), lineWidth: 1.5)
+                                        .strokeBorder(BrandColors.dividerStrong, lineWidth: 1.5)
                                         .frame(width: 18, height: 18)
                                 }
                             }
@@ -243,8 +245,8 @@ struct WelcomeSheet: View {
                             .background(
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(selectedCurrencyCode == currency.code
-                                          ? Color.green.opacity(0.08)
-                                          : Color(.secondarySystemBackground))
+                                          ? BrandColors.sage.opacity(0.08)
+                                          : BrandColors.cream)
                             )
                         }
                     }
@@ -263,8 +265,8 @@ struct WelcomeSheet: View {
                     .font(.system(size: 18, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Color.green)
-                    .foregroundColor(.white)
+                    .background(BrandColors.sage)
+                    .foregroundColor(BrandColors.cream)
                     .cornerRadius(14)
             }
             .padding(.horizontal, 24)
@@ -286,7 +288,7 @@ private struct PeriodOptionCard: View {
             HStack(spacing: 14) {
                 Image(systemName: period.iconName)
                     .font(.system(size: 20))
-                    .foregroundColor(isPremiumLocked ? .secondary : (isSelected ? .green : .secondary))
+                    .foregroundColor(isPremiumLocked ? BrandColors.sageMuted : (isSelected ? BrandColors.sage : BrandColors.sageMid))
                     .frame(width: 28)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -294,22 +296,22 @@ private struct PeriodOptionCard: View {
                         Text(period.displayName)
                             .font(.body)
                             .fontWeight(.semibold)
-                            .foregroundColor(isPremiumLocked ? .secondary : .primary)
+                            .foregroundColor(isPremiumLocked ? BrandColors.sageMuted : BrandColors.sageDeep)
 
                         if isPremiumLocked {
                             Text("Premium")
                                 .font(.caption2)
                                 .fontWeight(.semibold)
-                                .foregroundColor(.white)
+                                .foregroundColor(BrandColors.cream)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(Capsule().fill(Color.orange))
+                                .background(Capsule().fill(BrandColors.overBudget))
                         }
                     }
 
                     Text(period.description)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
                 }
 
                 Spacer()
@@ -317,14 +319,14 @@ private struct PeriodOptionCard: View {
                 if isPremiumLocked {
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMuted)
                 } else if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 22))
-                        .foregroundColor(.green)
+                        .foregroundColor(BrandColors.sage)
                 } else {
                     Circle()
-                        .strokeBorder(Color(.systemGray4), lineWidth: 1.5)
+                        .strokeBorder(BrandColors.dividerStrong, lineWidth: 1.5)
                         .frame(width: 22, height: 22)
                 }
             }
@@ -332,11 +334,11 @@ private struct PeriodOptionCard: View {
             .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isPremiumLocked ? Color(.secondarySystemBackground) : (isSelected ? Color.green.opacity(0.08) : Color(.secondarySystemBackground)))
+                    .fill(isPremiumLocked ? BrandColors.cream : (isSelected ? BrandColors.sage.opacity(0.08) : BrandColors.cream))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isSelected && !isPremiumLocked ? Color.green.opacity(0.3) : Color.clear, lineWidth: 1.5)
+                    .strokeBorder(isSelected && !isPremiumLocked ? BrandColors.sage.opacity(0.3) : Color.clear, lineWidth: 1.5)
             )
         }
     }

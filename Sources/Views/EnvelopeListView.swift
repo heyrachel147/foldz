@@ -24,7 +24,7 @@ struct EnvelopeListView: View {
                     text: hint == .tapToSpend
                         ? "Tap any envelope to log a spend"
                         : "Swipe left on an envelope for more options",
-                    tintColor: hint == .tapToSpend ? .blue : .orange,
+                    tintColor: hint == .tapToSpend ? BrandColors.sage : BrandColors.overBudget,
                     animated: hint == .swipeForMore,
                     onDismiss: {
                         if hint == .tapToSpend {
@@ -51,6 +51,7 @@ struct EnvelopeListView: View {
             } else {
                 ForEach(activeEnvelopes) { envelope in
                     EnvelopeRow(envelope: envelope)
+                        .listRowBackground(BrandColors.cream)
                         .contentShape(Rectangle())
                         .onTapGesture {
                             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
@@ -68,12 +69,12 @@ struct EnvelopeListView: View {
                             } label: {
                                 Label("Edit", systemImage: "pencil")
                             }
-                            .tint(.orange)
+                            .tint(BrandColors.overBudget)
 
                             NavigationLink(value: envelope) {
                                 Label("Details", systemImage: "info.circle")
                             }
-                            .tint(.blue)
+                            .tint(BrandColors.sage)
                         }
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -95,8 +96,8 @@ struct EnvelopeListView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Color.green)
-                    .foregroundColor(.white)
+                    .background(BrandColors.sage)
+                    .foregroundColor(BrandColors.cream)
                     .cornerRadius(14)
                 }
                 .listRowSeparator(.hidden)
@@ -143,12 +144,12 @@ struct AddEnvelopeCard: View {
         HStack {
             Image(systemName: "plus.circle")
                 .font(.system(size: 24))
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.sageMid)
 
             Text("Add Envelope")
                 .font(.body)
                 .fontWeight(.medium)
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.sageMid)
 
             Spacer()
         }
@@ -160,7 +161,7 @@ struct AddEnvelopeCard: View {
                 .strokeBorder(
                     style: StrokeStyle(lineWidth: 2, dash: [8, 4])
                 )
-                .foregroundColor(Color(.systemGray4))
+                .foregroundColor(BrandColors.dividerStrong)
         )
     }
 }
@@ -190,6 +191,7 @@ struct EnvelopeRow: View {
                     Text(envelope.name)
                         .font(.body)
                         .fontWeight(.semibold)
+                        .foregroundColor(BrandColors.sageDeep)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
 
@@ -197,13 +199,13 @@ struct EnvelopeRow: View {
                     HStack(spacing: 4) {
                         Text(CurrencyFormat.format(envelope.budgetedAmount))
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .lineLimit(1)
 
                         if envelope.rolloverEnabled {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.sageMuted)
                         }
                     }
                 }
@@ -214,12 +216,12 @@ struct EnvelopeRow: View {
                     if warningState == .empty {
                         Text("Empty")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.red.opacity(0.7))
+                            .foregroundColor(BrandColors.empty)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
                                 RoundedRectangle(cornerRadius: 6)
-                                    .fill(Color.red.opacity(0.1))
+                                    .fill(BrandColors.overBudgetSoft)
                             )
                     } else {
                         Text(remainingText)
@@ -231,7 +233,7 @@ struct EnvelopeRow: View {
 
                     Text(spentText)
                         .font(.caption2)
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(BrandColors.sageMuted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -244,7 +246,7 @@ struct EnvelopeRow: View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(Color(.systemGray5))
+                        .fill(BrandColors.divider)
                         .frame(height: 6)
 
                     RoundedRectangle(cornerRadius: 3)
@@ -257,7 +259,7 @@ struct EnvelopeRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.secondarySystemBackground))
+                .fill(BrandColors.cream)
                 .opacity(warningState == .empty ? 0.5 : 1.0)
                 .shadow(color: envelope.color.opacity(0.2), radius: 6, x: 0, y: 3)
         )
@@ -291,10 +293,10 @@ struct EnvelopeRow: View {
 
     private var remainingColor: Color {
         switch warningState {
-        case .safe: return .green
-        case .caution: return .orange
-        case .edge: return .red
-        case .empty: return .red.opacity(0.7)
+        case .safe: return BrandColors.safe
+        case .caution: return BrandColors.caution
+        case .edge: return BrandColors.edge
+        case .empty: return BrandColors.empty
         }
     }
 

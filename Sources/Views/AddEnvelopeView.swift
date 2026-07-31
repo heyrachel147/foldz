@@ -6,19 +6,15 @@ struct AddEnvelopeView: View {
 
     @State private var name = ""
     @State private var budgetedAmount: String = ""
-    @State private var selectedColor: String = "#4A8C6F"
-    @State private var selectedIcon: String = "folder"
+    @State private var selectedColor: String = BrandColors.categoryColors.first!
+    @State private var selectedIcon: String = BrandColors.categoryIcons.first!
 
-    private let colors = [
-        "#4A8C6F", "#5C8A99", "#8B5A5A", "#6B5B95",
-        "#D4A574", "#88B04B", "#F7CAC9", "#92A8D1",
-        "#955251", "#B565A7", "#009B77", "#DD4124"
-    ]
+    private let colors = BrandColors.categoryColors
 
     private let icons = [
-        "folder", "cart", "house", "car",
-        "heart", "creditcard", "gamecontroller", "graduationcap",
-        "briefcase", "airplane", "fork.knife", "dollarsign.circle"
+        "folder.fill", "cart.fill", "house.fill", "car.fill",
+        "heart.fill", "creditcard.fill", "gamecontroller.fill", "graduationcap.fill",
+        "briefcase.fill", "airplane", "fork.knife", "dollarsign.circle.fill"
     ]
 
     var body: some View {
@@ -30,7 +26,7 @@ struct AddEnvelopeView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Envelope Details")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.sageMid)
                                 .textCase(.uppercase)
                                 .padding(.horizontal)
                                 .padding(.top, 20)
@@ -38,23 +34,27 @@ struct AddEnvelopeView: View {
                             VStack(spacing: 0) {
                                 TextField("Name (e.g., Groceries)", text: $name)
                                     .padding()
-                                    .background(Color(.systemBackground))
+                                    .foregroundColor(BrandColors.sageDeep)
+                                    .background(BrandColors.cream)
 
                                 Divider()
+                                    .background(BrandColors.divider)
                                     .padding(.leading)
 
                                 HStack {
                                     Text("$")
+                                        .foregroundColor(BrandColors.sageDeep)
                                     TextField("Amount", text: $budgetedAmount)
                                         .keyboardType(.decimalPad)
+                                        .foregroundColor(BrandColors.sageDeep)
                                 }
                                 .padding()
-                                .background(Color(.systemBackground))
+                                .background(BrandColors.cream)
                             }
                             .cornerRadius(10)
                             .padding(.horizontal)
                         }
-                        .background(Color(.systemGroupedBackground))
+                        .background(BrandColors.creamPage)
                         .padding(.bottom, 20)
                     }
 
@@ -62,7 +62,7 @@ struct AddEnvelopeView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Color")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .textCase(.uppercase)
                             .padding(.horizontal)
 
@@ -78,14 +78,14 @@ struct AddEnvelopeView: View {
                         .padding(.horizontal)
                     }
                     .padding(.vertical, 16)
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.creamPage)
                     .padding(.bottom, 20)
 
                     // Icon picker outside Form
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Icon")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .textCase(.uppercase)
                             .padding(.horizontal)
 
@@ -102,21 +102,22 @@ struct AddEnvelopeView: View {
                         .padding(.horizontal)
                     }
                     .padding(.vertical, 16)
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.creamPage)
                     .padding(.bottom, 20)
 
                     // Rollover toggle
                     VStack(spacing: 0) {
                         Toggle("Rollover leftover to next period", isOn: .constant(true))
                             .padding()
-                            .background(Color(.systemBackground))
+                            .tint(BrandColors.sage)
+                            .background(BrandColors.cream)
                             .cornerRadius(10)
                             .padding(.horizontal)
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.creamPage)
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(BrandColors.creamPage)
             .navigationTitle("New Envelope")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -124,12 +125,14 @@ struct AddEnvelopeView: View {
                     Button("Cancel") {
                         dismiss()
                     }
+                    .foregroundColor(BrandColors.sageMid)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         saveEnvelope()
                     }
                     .fontWeight(.semibold)
+                    .foregroundColor(BrandColors.sage)
                     .disabled(name.isEmpty || budgetedAmount.isEmpty)
                 }
             }
@@ -161,12 +164,12 @@ struct ColorButton: View {
                 .frame(width: 40, height: 40)
                 .overlay(
                     Circle()
-                        .stroke(Color.primary, lineWidth: isSelected ? 3 : 0)
+                        .stroke(BrandColors.sageDeep, lineWidth: isSelected ? 3 : 0)
                 )
                 .overlay(
                     Image(systemName: "checkmark")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(BrandColors.cream)
                         .opacity(isSelected ? 1 : 0)
                 )
         }
@@ -183,16 +186,16 @@ struct IconButton: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(Color(hex: color)?.opacity(0.2) ?? .green.opacity(0.2))
+                    .fill(Color(hex: color)?.opacity(0.2) ?? BrandColors.sage.opacity(0.2))
                     .frame(width: 44, height: 44)
 
                 Image(systemName: icon)
                     .font(.system(size: 20))
-                    .foregroundColor(Color(hex: color) ?? .green)
+                    .foregroundColor(Color(hex: color) ?? BrandColors.sage)
             }
             .overlay(
                 Circle()
-                    .stroke(Color.primary, lineWidth: isSelected ? 2 : 0)
+                    .stroke(BrandColors.sageDeep, lineWidth: isSelected ? 2 : 0)
             )
         }
     }

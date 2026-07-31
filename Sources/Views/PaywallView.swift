@@ -92,23 +92,23 @@ struct PaywallView: View {
                 VStack(spacing: 0) {
                     ZStack {
                         Circle()
-                            .fill(Color.green.opacity(0.15))
+                            .fill(BrandColors.sageAccent.opacity(0.18))
                             .frame(width: 80, height: 80)
 
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 36))
-                            .foregroundColor(.green)
+                        BrandMascot(.medium)
+                            .frame(width: 70, height: 70)
                     }
                     .padding(.top, 32)
                     .padding(.bottom, 20)
 
                     Text(context.headline)
                         .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .foregroundColor(BrandColors.sageDeep)
                         .padding(.bottom, 8)
 
                     Text(context.subheadline)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                         .padding(.bottom, 28)
@@ -116,28 +116,28 @@ struct PaywallView: View {
                     VStack(spacing: 16) {
                         PaywallFeatureRow(
                             icon: "calendar.badge.clock",
-                            color: .green,
+                            color: BrandColors.sage,
                             title: "Advanced budget periods",
                             description: "Weekly & bi-weekly budgeting, aligned to your pay cycle"
                         )
 
                         PaywallFeatureRow(
                             icon: "calendar",
-                            color: .blue,
+                            color: BrandColors.sage,
                             title: "Choose your week start",
                             description: "Start weeks on Monday or Sunday"
                         )
 
                         PaywallFeatureRow(
                             icon: "square.and.arrow.up",
-                            color: .purple,
+                            color: BrandColors.sage,
                             title: "CSV export",
                             description: "Export your transactions to a spreadsheet"
                         )
 
                         PaywallFeatureRow(
                             icon: "heart.fill",
-                            color: .pink,
+                            color: BrandColors.overBudget,
                             title: "Support the developer",
                             description: "Help keep Foldz simple, private, and sustainable"
                         )
@@ -208,7 +208,7 @@ struct PaywallView: View {
                     if storeManager.hasAttemptedProductLoad && storeManager.products.isEmpty {
                         Text("Products unavailable. Please try again later.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .padding(.top, 8)
                             .padding(.horizontal, 24)
                     }
@@ -216,7 +216,7 @@ struct PaywallView: View {
                     if let error = storeManager.errorMessage {
                         Text(error)
                             .font(.caption)
-                            .foregroundColor(.red)
+                            .foregroundColor(BrandColors.overBudget)
                             .padding(.top, 8)
                             .padding(.horizontal, 24)
                     }
@@ -234,7 +234,7 @@ struct PaywallView: View {
                             HStack {
                                 if storeManager.purchaseInProgress {
                                     ProgressView()
-                                        .tint(.white)
+                                        .tint(BrandColors.cream)
                                 } else {
                                     Text(subscribeButtonTitle)
                                 }
@@ -242,15 +242,15 @@ struct PaywallView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(selectedProduct != nil ? Color.green : Color.gray)
-                            .foregroundColor(.white)
+                            .background(selectedProduct != nil ? BrandColors.sage : BrandColors.dividerStrong)
+                            .foregroundColor(BrandColors.cream)
                             .cornerRadius(14)
                         }
                         .disabled(selectedProduct == nil || storeManager.purchaseInProgress)
 
                         Text("Cancel anytime in your Apple ID settings.")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .multilineTextAlignment(.center)
 
                         Button {
@@ -258,7 +258,7 @@ struct PaywallView: View {
                         } label: {
                             Text("Not now")
                                 .font(.callout)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.sageMid)
                         }
 
                         Button {
@@ -271,7 +271,7 @@ struct PaywallView: View {
                         } label: {
                             Text("Restore Purchases")
                                 .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.sageMid)
                         }
 
                         HStack(spacing: 16) {
@@ -280,40 +280,40 @@ struct PaywallView: View {
                             } label: {
                                 Text("Terms of Use")
                                     .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.sageMid)
                             }
 
-                            Text("·").foregroundColor(.secondary)
+                            Text("·").foregroundColor(BrandColors.sageMuted)
 
                             Button {
                                 openURL(privacyURL)
                             } label: {
                                 Text("Privacy Policy")
                                     .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.sageMid)
                             }
 
-                            Text("·").foregroundColor(.secondary)
+                            Text("·").foregroundColor(BrandColors.sageMuted)
 
                             Button {
                                 openURL(supportURL)
                             } label: {
                                 Text("Support")
                                     .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.sageMid)
                             }
                         }
                         .padding(.top, 4)
 
                         Text("No ads. No tracking. Your data stays on your device.")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .multilineTextAlignment(.center)
                             .padding(.top, 2)
 
                         Text("Subscriptions auto-renew unless canceled at least 24 hours before the end of the current period.")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                             .multilineTextAlignment(.center)
                             .padding(.top, 4)
                     }
@@ -322,13 +322,14 @@ struct PaywallView: View {
                     .padding(.bottom, 16)
                 }
             }
+            .background(BrandColors.cream)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Close") {
                         dismiss()
                     }
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.sageMid)
                 }
             }
         }
@@ -355,13 +356,13 @@ private struct SubscriptionOptionCard: View {
     private var badgeColor: Color {
         switch badge {
         case "Best Value":
-            return .orange
+            return BrandColors.overBudget
         case "Flexible":
-            return .green
+            return BrandColors.sage
         case "One-time purchase":
-            return .blue
+            return BrandColors.sageAccent
         default:
-            return .gray
+            return BrandColors.sageMuted
         }
     }
 
@@ -373,13 +374,13 @@ private struct SubscriptionOptionCard: View {
                         Text(label)
                             .font(.body)
                             .fontWeight(.semibold)
-                            .foregroundColor(.primary)
+                            .foregroundColor(BrandColors.sageDeep)
 
                         if let badge {
                             Text(badge)
                                 .font(.caption2)
                                 .fontWeight(.bold)
-                                .foregroundColor(.white)
+                                .foregroundColor(BrandColors.cream)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Capsule().fill(badgeColor))
@@ -388,12 +389,12 @@ private struct SubscriptionOptionCard: View {
 
                     Text(detail)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
 
                     if let subdetail {
                         Text(subdetail)
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMuted)
                     }
                 }
 
@@ -402,10 +403,10 @@ private struct SubscriptionOptionCard: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 22))
-                        .foregroundColor(.green)
+                        .foregroundColor(BrandColors.sage)
                 } else {
                     Circle()
-                        .strokeBorder(Color(.systemGray4), lineWidth: 1.5)
+                        .strokeBorder(BrandColors.dividerStrong, lineWidth: 1.5)
                         .frame(width: 22, height: 22)
                 }
             }
@@ -421,7 +422,7 @@ private struct SubscriptionOptionCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isFeatured ? Color.green.opacity(pulse ? 0.2 : 0.5) : .clear, lineWidth: 2)
+                    .strokeBorder(isFeatured ? BrandColors.sage.opacity(pulse ? 0.2 : 0.5) : .clear, lineWidth: 2)
             )
             .scaleEffect(cardScale)
             .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
@@ -436,16 +437,16 @@ private struct SubscriptionOptionCard: View {
 
     private var cardFillColor: Color {
         if isFeatured {
-            return Color.green.opacity(isSelected ? 0.14 : 0.08)
+            return BrandColors.sage.opacity(isSelected ? 0.14 : 0.08)
         }
-        return isSelected ? Color.green.opacity(0.08) : Color(.secondarySystemBackground)
+        return isSelected ? BrandColors.sage.opacity(0.08) : BrandColors.cream
     }
 
     private var cardBorderColor: Color {
         if isFeatured {
-            return Color.green.opacity(isSelected ? 0.7 : 0.45)
+            return BrandColors.sage.opacity(isSelected ? 0.7 : 0.45)
         }
-        return isSelected ? Color.green.opacity(0.3) : Color.clear
+        return isSelected ? BrandColors.sage.opacity(0.3) : Color.clear
     }
 
     private var cardScale: CGFloat {
@@ -476,10 +477,11 @@ private struct PaywallFeatureRow: View {
                 Text(title)
                     .font(.subheadline)
                     .fontWeight(.semibold)
+                    .foregroundColor(BrandColors.sageDeep)
 
                 Text(description)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.sageMid)
                     .lineLimit(nil)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)

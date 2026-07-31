@@ -33,7 +33,7 @@ struct ContentView: View {
                     OnboardingHintCard(
                         icon: "dollarsign.circle.fill",
                         text: "Use + menu to view and edit your income",
-                        tintColor: .green,
+                        tintColor: BrandColors.sage,
                         onDismiss: { onboardingManager.dismissViewIncomeHint() }
                     )
                     .padding(.horizontal, 12)
@@ -66,6 +66,7 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "gearshape")
                             .font(.body)
+                            .foregroundColor(BrandColors.sageDeep)
                     }
                 }
 
@@ -99,6 +100,7 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
+                            .foregroundColor(BrandColors.sage)
                     }
                 }
             }
@@ -176,18 +178,18 @@ struct ReadyToAssignBanner: View {
                 Button(action: onPreviousPeriod) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
                 }
 
                 Text(periodDisplayName)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.sageMid)
 
                 Button(action: onNextPeriod) {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
                 }
 
                 if !isCurrentPeriod {
@@ -196,7 +198,7 @@ struct ReadyToAssignBanner: View {
                     }
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundColor(.blue)
+                    .foregroundColor(BrandColors.sage)
                 }
             }
 
@@ -205,7 +207,7 @@ struct ReadyToAssignBanner: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(headerText)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.sageMid)
 
                     Text(CurrencyFormat.format(amount))
                         .font(.system(size: 28, weight: .bold, design: .rounded))
@@ -214,7 +216,7 @@ struct ReadyToAssignBanner: View {
                     if amount < 0 {
                         Text("Move money out of envelopes or add income")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                     }
                 }
 
@@ -226,14 +228,19 @@ struct ReadyToAssignBanner: View {
                 } label: {
                     Text("Add Income")
                         .font(.subheadline)
-                        .fontWeight(.medium)
+                        .fontWeight(.semibold)
+                        .foregroundColor(BrandColors.cream)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(BrandColors.sage)
+                        .clipShape(Capsule())
                 }
             }
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(Color(.systemBackground))
-        .shadow(color: .black.opacity(0.05), radius: 2, y: 2)
+        .background(BrandColors.cream)
+        .shadow(color: BrandColors.sage.opacity(0.06), radius: 2, y: 2)
     }
 
     private var headerText: String {
@@ -242,11 +249,11 @@ struct ReadyToAssignBanner: View {
 
     private var amountColor: Color {
         if amount > 0 {
-            return .green
+            return BrandColors.safe
         } else if amount < 0 {
-            return .orange
+            return BrandColors.overBudget
         } else {
-            return .primary
+            return BrandColors.sageDeep
         }
     }
 }
