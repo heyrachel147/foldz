@@ -26,6 +26,9 @@
 		7F8F0E8BA2012197E9CA13B3 /* WelcomeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24ADF04148546E20EDF53972 /* WelcomeSheet.swift */; };
 		843C9364BEBADFD52DAC0BF8 /* EditEnvelopeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57298CB551373E4C5B25B82 /* EditEnvelopeView.swift */; };
 		85D14BCCB0AA8717F1D493CF /* SuccessCheckmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5D1A49660EB1BACCBE2203 /* SuccessCheckmarkView.swift */; };
+		BRANDCOLORSAAA0000000002 /* BrandColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BRANDCOLORSAAA0000000001 /* BrandColors.swift */; };
+		TYPOGRAPHYAAA0000000004 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = TYPOGRAPHYAAA0000000003 /* Typography.swift */; };
+		BRANDMASCOTAAAA0000006 /* BrandMascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = BRANDMASCOTAAAA0000005 /* BrandMascot.swift */; };
 		865BE8B1D726B6658328013B /* AddEnvelopeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD6BE490FE9216DB911D121 /* AddEnvelopeView.swift */; };
 		8DA11D8B5C2828F84EBDD756 /* EnvelopeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16598FCC5A7DAA7635CB711 /* EnvelopeDetailView.swift */; };
 		94419570C269F8B972B0C32A /* FoldzSubscriptions.storekit in Resources */ = {isa = PBXBuildFile; fileRef = AF93F21ACF5B31D22B6E163D /* FoldzSubscriptions.storekit */; };
@@ -97,6 +100,9 @@
 		C15C2B01095C55F6648C3FE0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C32D497A165C5FB271451083 /* EnvelopeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvelopeListView.swift; sourceTree = "<group>"; };
 		C3AC93FFA4254524A960E52C /* Envelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Envelope.swift; sourceTree = "<group>"; };
+		BRANDCOLORSAAA0000000001 /* BrandColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandColors.swift; sourceTree = "<group>"; };
+		TYPOGRAPHYAAA0000000003 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
+		BRANDMASCOTAAAA0000005 /* BrandMascot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandMascot.swift; sourceTree = "<group>"; };
 		C57298CB551373E4C5B25B82 /* EditEnvelopeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditEnvelopeView.swift; sourceTree = "<group>"; };
 		D0039BE5A4C43526F7F8201C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DD57A0898E50979AA1C827CF /* BudgetPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetPersistence.swift; sourceTree = "<group>"; };
@@ -190,10 +196,21 @@
 			children = (
 				1878024EC96595E0A7FABA0C /* App */,
 				A344FC448905A7434330052F /* Models */,
+				THEMEGROUPA00000000007 /* Theme */,
 				C3D16C4D5157A5A2E5777298 /* ViewModels */,
 				59BB2575CCE62FD154E41A8E /* Views */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		THEMEGROUPA00000000007 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				BRANDCOLORSAAA0000000001 /* BrandColors.swift */,
+				TYPOGRAPHYAAA0000000003 /* Typography.swift */,
+				BRANDMASCOTAAAA0000005 /* BrandMascot.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 		A344FC448905A7434330052F /* Models */ = {
@@ -331,11 +348,14 @@
 				E4B3E5DA3D13FFA28D0C6BCD /* AddIncomeView.swift in Sources */,
 				DDFFA9DBD9AAC46AAFB76139 /* AddTransactionView.swift in Sources */,
 				3234D67F9ACD82CCD3AF9271 /* AppSettings.swift in Sources */,
+				BRANDCOLORSAAA0000000002 /* BrandColors.swift in Sources */,
+				BRANDMASCOTAAAA0000006 /* BrandMascot.swift in Sources */,
 				AD605E15B77EA377E29F9936 /* BreakEnvelopeSheet.swift in Sources */,
 				A0E745A315E86801837AE8C2 /* BudgetPeriod.swift in Sources */,
 				6858A7224D149E8A3779B448 /* BudgetPersistence.swift in Sources */,
 				F294605E0286A26CB15FA28B /* BudgetStore.swift in Sources */,
 				C5CBD336A169A1B2D4EACA0F /* ContentView.swift in Sources */,
+				TYPOGRAPHYAAA0000000004 /* Typography.swift in Sources */,
 				843C9364BEBADFD52DAC0BF8 /* EditEnvelopeView.swift in Sources */,
 				E213BB48B30B3FC065885953 /* EditIncomeView.swift in Sources */,
 				A354F49DDCF8D5EED6E56F61 /* EditTransactionView.swift in Sources */,
