@@ -41,13 +41,10 @@ struct EnvelopeListView: View {
             }
 
             if activeEnvelopes.isEmpty {
-                ContentUnavailableView(
-                    "No Envelopes",
-                    systemImage: "folder.badge.plus",
-                    description: Text("Tap Start here to set up your first budget")
-                )
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+                EmptyEnvelopesView()
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(BrandColors.cream)
+                    .listRowInsets(EdgeInsets(top: 32, leading: 24, bottom: 32, trailing: 24))
             } else {
                 ForEach(activeEnvelopes) { envelope in
                     EnvelopeRow(envelope: envelope)
@@ -322,4 +319,34 @@ struct EnvelopeRow: View {
             .environmentObject(StoreManager())
             .environmentObject(ReviewRequestManager())
     }
+}
+
+/// Empty-state shown when the user has zero envelopes.
+/// Features the BrandMascot as a friendly nudge — replaces the generic
+/// iOS ContentUnavailableView which screamed "default Apple placeholder".
+struct EmptyEnvelopesView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            BrandMascot(.big)
+                .frame(width: 88, height: 88)
+
+            Text("No envelopes yet")
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundColor(BrandColors.sageDeep)
+
+            Text("Stuff your first envelope to start budgeting. Think categories like Groceries, Dining, Transport.")
+                .font(.subheadline)
+                .foregroundColor(BrandColors.sageMid)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+    }
+}
+
+#Preview("Empty state") {
+    EmptyEnvelopesView()
+        .padding()
+        .background(BrandColors.cream)
 }

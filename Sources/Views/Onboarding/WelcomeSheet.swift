@@ -74,6 +74,7 @@ struct WelcomeSheet: View {
             if !didApplyLaunchArg {
                 didApplyLaunchArg = true
                 let args = ProcessInfo.processInfo.arguments
+                if args.contains("-skipWelcome") { onDismiss(); return }
                 if args.contains("-welcomeStep0") { step = 0; return }
                 if args.contains("-welcomeStep1") { capturedIncome = 3200; step = 1; return }
                 if args.contains("-welcomeStep2") { capturedIncome = 3200; step = 2; return }
