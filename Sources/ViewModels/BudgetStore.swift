@@ -17,6 +17,7 @@ class BudgetStore: ObservableObject {
     private let legacyUserDefaultsKey = "foldz_budget_data"
     private let hasRunBeforeKey = "foldz_has_run_before"
     private let migrationCompleteKey = "foldz_data_file_migration_complete"
+    private let colorMigrationCompleteKey = "foldz_palette_v2_migration_complete"
     private let persistence: BudgetPersistence
     private let userDefaults: UserDefaults
 
@@ -27,6 +28,7 @@ class BudgetStore: ObservableObject {
         self.persistence = persistence
         self.userDefaults = userDefaults
         loadData()
+        migrateEnvelopeColorsIfNeeded()
         generateRecurringIncome()
     }
 
@@ -514,6 +516,46 @@ class BudgetStore: ObservableObject {
         }
 
         return decoded
+    }
+
+    /// One-shot migration: remap envelopes from the old 12-color palette to
+    /// the new 5-color brand palette (BrandColors.categoryColors). Runs once.
+    /// Strategy: match by envelope NAME (not hex) so this is robust to future
+    /// hex edits. Unrecognized envelopes keep their existing color.
+    private func migrateEnvelopeColorsIfNeeded() {
+        guard !userDefaults.bool(forKey: colorMigrationCompleteKey) else { return }
+        guard !envelopes.isEmpty else {
+            // No envelopes yet — mark complete so we don't run again on first envelope creation.
+            userDefaults.set(true, forKey: colorMigrationCompleteKey)
+            return
+        }
+
+        // Old defaults → new brand palette. Covers the 5 seeded defaults.
+        // Any envelope whose name matches one of these gets remapped.
+        let remap: [String: String] = [
+            "Groceries":   BrandColors.categoryColors[0], // sage
+            "Transport":   BrandColors.categoryColors[1], // slate
+            "Fun":         BrandColors.categoryColors[3], // plum
+            "Coffee":      BrandColors.categoryColors[3], // dusty rose
+            "Dining Out":  BrandColors.categoryColors[2], // terracotta
+        ]
+
+        var didChange = false
+        var updated = envelopes
+        for i in updated.indices {
+            if let newColor = remap[updated[i].name],
+               updated[i].colorHex.lowercased() != newColor.lowercased() {
+                updated[i].colorHex = newColor
+                didChange = true
+            }
+        }
+
+        if didChange {
+            envelopes = updated
+            saveData()
+        }
+
+        userDefaults.set(true, forKey: colorMigrationCompleteKey)
     }
 }
 
