@@ -24,7 +24,7 @@ struct SpendSheet: View {
                         Image(systemName: "lightbulb.fill")
                             .font(.system(size: 14))
                             .foregroundColor(.yellow)
-                        Text("Tap amounts to add them up")
+                        Text("Tap amounts to build your total")
                             .font(.caption)
                             .foregroundColor(.secondary)
                         Spacer()
