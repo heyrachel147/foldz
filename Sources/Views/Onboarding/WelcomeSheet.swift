@@ -90,14 +90,13 @@ struct WelcomeSheet: View {
         VStack(spacing: 0) {
             Spacer()
 
-            // Icon
+            // Mascot
             ZStack {
                 Circle()
                     .fill(BrandColors.sageAccent.opacity(0.18))
                     .frame(width: 80, height: 80)
-                Image(systemName: "calendar")
-                    .font(.system(size: 36))
-                    .foregroundColor(BrandColors.sage)
+                BrandMascot(.medium)
+                    .frame(width: 70, height: 70)
             }
             .padding(.bottom, 20)
 

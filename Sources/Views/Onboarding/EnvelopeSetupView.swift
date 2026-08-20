@@ -59,19 +59,20 @@ struct EnvelopeSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            VStack(spacing: 6) {
-                HStack {
+            // Header: mascot + text
+            HStack(spacing: 12) {
+                BrandMascot(.small)
+                    .frame(width: 40, height: 40)
+
+                VStack(alignment: .leading, spacing: 4) {
                     Text("Split your income")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
-                    Spacer()
-                }
-                HStack {
                     Text("You said \(CurrencyFormat.format(totalIncome)) / month")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
-                    Spacer()
                 }
+
+                Spacer()
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
@@ -156,7 +157,7 @@ struct EnvelopeSetupView: View {
                 .font(.system(size: 18, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
-                .background(isFullyFunded ? Color.green : Color.gray.opacity(0.5))
+                .background(isFullyFunded ? BrandColors.sage : BrandColors.dividerStrong)
                 .foregroundColor(.white)
                 .cornerRadius(14)
             }

@@ -26,20 +26,25 @@ struct IncomeInputView: View {
         VStack(spacing: 0) {
             Spacer()
 
-            // Headline
-            VStack(spacing: 8) {
-                Text("Money in. Spending out.")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(BrandColors.sageDeep)
-                    .multilineTextAlignment(.center)
+            // Mascot + Headline
+            VStack(spacing: 16) {
+                BrandMascot(.medium)
+                    .frame(width: 80, height: 80)
 
-                Text("Stop being surprised.")
-                    .font(.subheadline)
-                    .foregroundColor(BrandColors.sageMid)
-                    .multilineTextAlignment(.center)
+                VStack(spacing: 8) {
+                    Text("Money in. Spending out.")
+                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .foregroundColor(BrandColors.sageDeep)
+                        .multilineTextAlignment(.center)
+
+                    Text("Stop being surprised.")
+                        .font(.subheadline)
+                        .foregroundColor(BrandColors.sageMid)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
 
             // Income field
             VStack(alignment: .leading, spacing: 8) {
