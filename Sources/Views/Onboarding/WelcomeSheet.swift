@@ -71,9 +71,28 @@ struct WelcomeSheet: View {
         }
         .onAppear {
             #if DEBUG
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-resetWelcomeState") {
+                didApplyLaunchArg = false
+                step = 0
+                // Reset UserDefaults so WelcomeSheet appears on next launch
+                UserDefaults.standard.set(false, forKey: "foldz_onboarding_welcome_seen")
+            }
             if !didApplyLaunchArg {
                 didApplyLaunchArg = true
-                let args = ProcessInfo.processInfo.arguments
+                if args.contains("-showPaywall") {
+                    // Signal ContentView via UserDefaults BEFORE dismissing
+                    // ContentView reads onboardingManager.debugShowPaywall (backed by @AppStorage)
+                    UserDefaults.standard.set(true, forKey: "foldz_debug_show_paywall")
+                    onDismiss()
+                    return
+                }
+                if args.contains("-showSpendSheet") {
+                    // Signal ContentView via UserDefaults BEFORE dismissing
+                    UserDefaults.standard.set(true, forKey: "foldz_debug_show_spend_sheet")
+                    onDismiss()
+                    return
+                }
                 if args.contains("-skipWelcome") { onDismiss(); return }
                 if args.contains("-welcomeStep0") { step = 0; return }
                 if args.contains("-welcomeStep1") { capturedIncome = 3200; step = 1; return }

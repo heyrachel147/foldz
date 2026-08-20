@@ -1,0 +1,86 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 67778,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "juggernaut_xl_v9.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 832,
+      "height": 1216,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Photorealistic iPhone documentary photo, 4:5 portrait, warm tungsten overhead lighting.\nA printed budget template page on a wooden counter, with four column headers\n(rent, groceries, transport, savings) crossed out with a red pen.\nIn the margin, handwritten in black marker: 'flu week $380, last feb.'\nA red pen rests across the page. A coffee mug with cold coffee in soft background focus.\nShallow DOF on the handwritten margin note.\nEarthy palette: cream paper, red pen, black marker, warm wood. Natural iPhone grain.\nNO studio, NO ring light, NO plastic, NO people, NO faces, NO text overlay.\nLeave middle-bottom of frame visually clean for sticker overlay.",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "stock photo, studio, ring light, plastic, AI-looking, clean white background, text, letters, logos, watermark, people, faces, hands (where not requested), blurry, oversaturated, coordinated color scheme, matching outfits, perfect symmetry, professional photography, stock photo smile, catalog polish",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        2
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "foldz_B_s01_hook_template_gap_v3_v08_s67778",
+      "images": [
+        "8",
+        0
+      ]
+    }
+  }
+}

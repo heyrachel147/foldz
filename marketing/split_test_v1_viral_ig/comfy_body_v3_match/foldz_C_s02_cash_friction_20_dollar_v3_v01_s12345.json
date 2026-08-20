@@ -1,0 +1,86 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 12345,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "juggernaut_xl_v9.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 832,
+      "height": 1216,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Photorealistic iPhone documentary photo, 4:5 portrait, warm tungsten side lighting.\nA folded $20 bill sits in sharp focus in the foreground on a wooden counter.\nBehind it, in soft focus: a credit card resting on the counter.\nA sage mug and a kraft envelope in further background blur.\nShallow depth of field on the $20 bill.\nEarthy palette: cash green, kraft brown, sage green, warm wood.\nNatural iPhone grain. NO studio, NO ring light, NO plastic, NO people, NO faces.\nLeave top third of frame visually clean for sticker overlay.",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "stock photo, studio, ring light, plastic, AI-looking, clean white background, text, letters, logos, watermark, people, faces, hands (where not requested), blurry, oversaturated, coordinated color scheme, matching outfits, perfect symmetry, professional photography, stock photo smile, catalog polish",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        2
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "foldz_C_s02_cash_friction_20_dollar_v3_v01_s12345",
+      "images": [
+        "8",
+        0
+      ]
+    }
+  }
+}

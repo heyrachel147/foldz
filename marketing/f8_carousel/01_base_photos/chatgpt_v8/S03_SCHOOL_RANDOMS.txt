@@ -1,0 +1,45 @@
+# S3 — SCHOOL RANDOMS (4 variants in ChatGPT Plus)
+
+**Caption:** "school randoms. / book fair. field trip money. / the class gift. picture day. / i never budgeted / for any of these. / i just paid."
+
+**Visual hero:** Mom + toddler at the kitchen counter sorting bills into envelopes. Toddler on a step stool "helping" by putting bills in the wrong envelopes.
+
+**Prompt:**
+
+```
+Photorealistic lifestyle photograph, 9:16 vertical aspect ratio.
+A young mom stands at a kitchen counter at 9pm in a soft
+sweater, sorting dollar bills into several kraft envelopes.
+Her 3-year-old toddler is on a step stool next to her,
+"helping" by placing a $1 bill into the wrong envelope with
+great concentration. The toddler's tongue sticks out slightly
+with focus. The mom is looking down at what the toddler is
+doing with an amused, exhausted smile. On the counter: a
+stack of school paperwork (book fair flyer with kid drawings
+visible, a permission slip with a parent's signature at the
+bottom, a class gift card). Loose dollar bills scattered —
+five $1 bills, two $5 bills. A sage-green ceramic mug at the
+edge, half-drunk. Warm pendant lamp light from above. iPhone
+15 Pro photo aesthetic, natural grain, no studio lighting, no
+stock-photo polish. Muted earth-tone palette. AUTHENTIC mom
+energy: chipped nail polish, hair tie on wrist. Toddler in
+soft pajamas. Faces in soft 3/4 view, NOT eye contact with
+camera. Documentary family moment.
+
+NO text, NO letters, NO words, NO watermark, NO logos, NO
+readable currency, NO readable phone screens, NO AI-generated
+looking faces, NO plastic-looking textures, NO studio lighting.
+NO people facing camera. Real-life lived-in chaos.
+```
+
+**Save variants to:** `/Volumes/JC/projects/Apps/foldz/marketing/f8_carousel/01_base_photos/chatgpt_v8/S03_SCHOOL_v{NN}.png`
+
+**Backup prompt (if the step-stool composition fails):**
+
+```
+Over-the-shoulder: mom's POV looking down at the counter.
+Mom's hands are sorting bills into envelopes. The toddler's
+small hand is reaching into frame from below, putting a bill
+in the wrong envelope. No toddler face visible, only the
+hand. Focus on mom's hands.
+```

@@ -1,0 +1,40 @@
+# S1 — HOOK (4 variants in ChatGPT Plus)
+
+**Caption:** "rent. groceries. savings. / every budget template has those. / here are the 4 envelopes that ACTUALLY run this house."
+
+**Visual hero:** Mom + toddler as a duo, looking at the phone together. The envelopes on the counter are the props, not the subject.
+
+**Prompt (paste into ChatGPT Plus, generate 4 variants):**
+
+```
+Photorealistic lifestyle photograph, 9:16 vertical aspect ratio.
+A young mother in her early 30s sits at a warm wooden kitchen
+counter at 9pm. She's wearing a cream knit sweater with the
+sleeves pushed up, and her hair is in a messy low bun with a
+few loose strands. She's holding her phone in one hand, screen
+softly glowing, while her 18-month-old toddler sits on her lap,
+head resting against her chest, also looking down at the phone.
+The toddler has soft curly brown hair and is wearing a
+faded-pattern sleeper. On the counter in front of them: a small
+stack of kraft manila envelopes, each with a handwritten label,
+slightly crumpled. A sage-green ceramic mug at the edge with
+one sip of tea left. Warm pendant lamp light from above.
+Mother's face is in soft 3/4 view, eyes focused on the toddler
+rather than the camera. Toddler's face is in profile,
+half-tucked into mom. iPhone 15 Pro photo aesthetic, natural
+grain, no studio lighting, no stock-photo polish. Muted
+earth-tone palette: sage green, cream, kraft brown, soft tan.
+AUTHENTIC mom energy: chipped nail polish, hair tie on wrist,
+oversized sweater cuff on one arm. Toddler in soft pajamas.
+Faces natural and encouraging — soft 3/4 views, NOT eye contact
+with camera. Documentary family moment, NOT staged portrait.
+
+NO text, NO letters, NO words, NO watermark, NO logos, NO
+readable currency, NO readable phone screens, NO AI-generated
+looking faces, NO plastic-looking textures, NO studio lighting.
+NO people facing camera. Real-life lived-in chaos.
+```
+
+**Save the best 4 variants to:** `/Volumes/JC/projects/Apps/foldz/marketing/f8_carousel/01_base_photos/chatgpt_v8/S01_HOOK_v{NN}.png`
+
+**If the hand-holding-the-phone reads too "product demo":** ask "show mom just looking at the toddler instead of the phone, phone face-down on the counter."

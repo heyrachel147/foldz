@@ -9,10 +9,6 @@ struct ContentView: View {
     @State private var showingAddEnvelope = false
     @State private var showingSettings = false
     @State private var showingIncomeList = false
-    #if DEBUG
-    @State private var debugShowPaywall = false
-    @State private var debugShowSpendSheet = false
-    #endif
 
     var body: some View {
         NavigationStack {
@@ -132,11 +128,11 @@ struct ContentView: View {
                 .environmentObject(storeManager)
             }
             #if DEBUG
-            .sheet(isPresented: $debugShowPaywall) {
+            .sheet(isPresented: $onboardingManager.debugShowPaywall) {
                 PaywallView()
                     .environmentObject(storeManager)
             }
-            .sheet(isPresented: $debugShowSpendSheet) {
+            .sheet(isPresented: $onboardingManager.debugShowSpendSheet) {
                 if let first = budgetStore.envelopes.first {
                     SpendSheet(envelope: first)
                         .environmentObject(budgetStore)
@@ -145,16 +141,12 @@ struct ContentView: View {
                 }
             }
             .onAppear {
+                // Clear any stale debug flags — actual flag-setting is done in WelcomeSheet.onAppear
                 let args = ProcessInfo.processInfo.arguments
-                if args.contains("-showPaywall") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        debugShowPaywall = true
-                    }
-                }
-                if args.contains("-showSpendSheet") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        debugShowSpendSheet = true
-                    }
+                if args.contains("-showPaywall") || args.contains("-showSpendSheet") {
+                    // Reset flags; WelcomeSheet.onAppear will set them before dismissing
+                    onboardingManager.debugShowPaywall = false
+                    onboardingManager.debugShowSpendSheet = false
                 }
             }
             #endif

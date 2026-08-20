@@ -1,0 +1,86 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 36102,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "juggernaut_xl_v9.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 832,
+      "height": 1216,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Photorealistic iPhone documentary photo, 4:5 portrait, warm tungsten side lighting.\nA single kraft paper envelope labeled 'sick-day fund' in black marker, sitting on a wooden kitchen counter.\nA small pharmacy receipt is tucked into the envelope flap, and a folded $50 bill peeks out.\nIn the soft background: the blurred shape of a children's medicine bottle.\nShallow depth of field on the envelope label.\nEarthy palette: kraft brown, black marker, soft white receipt, warm wood. iPhone grain.\nNO studio, NO ring light, NO plastic, NO people, NO faces, NO text overlay.\nLeave top third of frame visually clean for sticker overlay.",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "stock photo, studio, ring light, plastic, AI-looking, clean white background, text, letters, logos, watermark, people, faces, hands (where not requested), blurry, oversaturated, coordinated color scheme, matching outfits, perfect symmetry, professional photography, stock photo smile, catalog polish",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        2
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "foldz_A_s06_sick_day_fund_v3_v04_s36102",
+      "images": [
+        "8",
+        0
+      ]
+    }
+  }
+}

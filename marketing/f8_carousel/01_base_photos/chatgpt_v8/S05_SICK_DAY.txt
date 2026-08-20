@@ -1,0 +1,47 @@
+# S5 — SICK-DAY FUND (4 variants in ChatGPT Plus)
+
+**Caption:** "the sick-day fund SAVED us in february. / the week my toddler got flu / and i got it next / and my partner got it next. / sitter. co-pay. missed shifts. / $380 in five days. / not an emergency. / a line item."
+
+**Visual hero:** Mom + sick toddler on the couch in dim warm light. Toddler tucked under mom's chin.
+
+**Prompt:**
+
+```
+Photorealistic lifestyle photograph, 9:16 vertical aspect ratio.
+A young mom sits on her couch at 9pm in dim warm lamp light,
+holding her sick 2-year-old toddler against her chest. The
+toddler is wrapped in a cream blanket, head tucked under the
+mom's chin, eyes half-closed. The mom has one hand on the
+toddler's back, the other hand holds a half-drunk mug of tea.
+Her face is in soft profile, tired but tender, eyes down at
+the toddler. She's wearing an oversized cream sweater, hair in
+a messy bun. On the coffee table in front of them: a children's
+thermometer (showing 38.7 degrees), a bottle of children's
+ibuprofen (no readable brand), a kraft envelope labeled
+"sick-day" sitting OPEN and visibly empty, and a crumpled
+receipt. A box of tissues within reach. No kitchen visible.
+Pure living-room sick-day stillness. Warm dim lamp light
+only, no overhead lights. iPhone 15 Pro photo aesthetic,
+natural grain, no studio lighting. Muted earth-tone palette.
+AUTHENTIC mom energy: chipped nail polish, hair tie on wrist,
+oversized sweater cuff. Real-life lived-in tenderness. Faces
+in soft 3/4 profile, NOT eye contact with camera. Documentary
+family moment, NOT staged portrait. Quiet vulnerability.
+
+NO text, NO letters, NO words, NO watermark, NO logos, NO
+readable brand names on thermometer or ibuprofen, NO AI-generated
+looking faces, NO plastic-looking textures, NO studio lighting,
+NO overhead lights. NO people facing camera.
+```
+
+**Save variants to:** `/Volumes/JC/projects/Apps/foldz/marketing/f8_carousel/01_base_photos/chatgpt_v8/S05_SICK_v{NN}.png`
+
+**Backup prompt (if "sick couch" reads too somber for the carousel arc):**
+
+```
+Less somber: mom and toddler on the couch, the toddler NOT
+sick-looking (just tired from being home all week), mom's
+hand resting on the toddler. The envelope is on the table,
+empty. Slightly lighter mood, still warm. Less specifically
+"sick" and more "the week we all got run down."
+```

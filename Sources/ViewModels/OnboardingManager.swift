@@ -12,6 +12,10 @@ class OnboardingManager: ObservableObject {
     // overlay on the first envelope until the user logs their first transaction.
     @AppStorage("foldz_first_spend_demo_completed") var didCompleteFirstSpendDemo: Bool = false
 
+    // Debug launch-arg signals: set by WelcomeSheet onAppear, read by ContentView body
+    @AppStorage("foldz_debug_show_paywall") var debugShowPaywall: Bool = false
+    @AppStorage("foldz_debug_show_spend_sheet") var debugShowSpendSheet: Bool = false
+
     var shouldShowWelcome: Bool { !welcomeSeen }
 
     /// True when the demo overlay should be shown — i.e. the user has

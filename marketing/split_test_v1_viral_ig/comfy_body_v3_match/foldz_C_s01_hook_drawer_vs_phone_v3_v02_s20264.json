@@ -1,0 +1,86 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 20264,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "juggernaut_xl_v9.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 832,
+      "height": 1216,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Photorealistic iPhone documentary photo, 4:5 portrait, warm tungsten lighting.\nSplit composition on a wooden kitchen counter. Left half: a kraft paper envelope\n(older, slightly worn) with a handwritten label in cursive. Right half: a woman's hand\n(NO face) holding an iPhone in portrait orientation, screen glowing warm.\nThe two are about 8 inches apart on the same counter. A sage green ceramic mug between them.\nShallow depth of field across both.\nEarthy palette: kraft brown, warm screen glow, sage green, cream, warm wood.\nNatural iPhone grain. NO studio, NO ring light, NO plastic, NO people, NO faces, NO text overlay.\nLeave middle of frame visually clean for sticker overlay.",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "stock photo, studio, ring light, plastic, AI-looking, clean white background, text, letters, logos, watermark, people, faces, hands (where not requested), blurry, oversaturated, coordinated color scheme, matching outfits, perfect symmetry, professional photography, stock photo smile, catalog polish",
+      "clip": [
+        "4",
+        1
+      ]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        2
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "foldz_C_s01_hook_drawer_vs_phone_v3_v02_s20264",
+      "images": [
+        "8",
+        0
+      ]
+    }
+  }
+}

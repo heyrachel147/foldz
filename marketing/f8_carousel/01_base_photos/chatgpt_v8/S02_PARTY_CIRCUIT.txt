@@ -1,0 +1,45 @@
+# S2 — PARTY CIRCUIT (4 variants in ChatGPT Plus)
+
+**Caption:** "nobody warns you / about other people's kids' birthdays. / i was buying $25 gifts / twice a month / and calling it 'just this once.' / until i added it up."
+
+**Visual hero:** Mom + toddler on the floor wrapping a gift at 9pm. The toddler is in the wrapping paper. The Target bag / crumpled receipt is the panic-buy evidence.
+
+**Prompt:**
+
+```
+Photorealistic lifestyle photograph, 9:16 vertical aspect ratio.
+A young mom sits cross-legged on the floor of her living room
+at 9pm, surrounded by torn wrapping paper. She's wearing
+leggings and a sage-green t-shirt. Her 2-year-old toddler is
+sitting IN the torn wrapping paper, half-on her lap, reaching
+for the roll of tape. She has a wrapped birthday present in
+her lap (kraft paper, twine bow half-tied) and a crumpled
+Target receipt beside her. Her face is half-turned toward the
+toddler with a soft exasperated-but-loving expression. The
+toddler has a strawberry birthday card clenched in one small
+fist, the other hand trying to grab the tape. A child's
+drawing taped to the wall behind them. Warm lamp light.
+Living room, not kitchen. The mood is "wrapping at 9pm because
+we forgot again." iPhone 15 Pro photo aesthetic, natural
+grain, no studio lighting, no stock-photo polish. Muted
+earth-tone palette: sage green, cream, kraft brown, soft tan.
+AUTHENTIC mom energy: chipped nail polish, hair tie on wrist.
+Toddler in soft pajamas or play clothes. Real-life lived-in
+chaos. Faces in soft 3/4 view, NOT eye contact with camera.
+Documentary family moment, NOT staged portrait.
+
+NO text, NO letters, NO words, NO watermark, NO logos, NO
+readable currency (no readable receipt totals), NO AI-generated
+looking faces, NO plastic-looking textures, NO studio lighting.
+NO people facing camera.
+```
+
+**Save variants to:** `/Volumes/JC/projects/Apps/foldz/marketing/f8_carousel/01_base_photos/chatgpt_v8/S02_PARTY_v{NN}.png`
+
+**Backup prompt (if v1 reads as too chaotic):**
+
+```
+Mother and toddler on the couch, toddler holding the wrapped
+gift proudly, mom's hands steadying it. Clean and intentional,
+not chaotic. The Target bag receipt visible.
+```

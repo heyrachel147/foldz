@@ -1,0 +1,46 @@
+# S4 — KID ACTIVITIES (4 variants in ChatGPT Plus)
+
+**Caption:** "kid activities has a limit. / when the envelope runs out, / we don't add more. / the $40 tumbling class / lost to library tuesday. / the messy drawing COUNTS."
+
+**Visual hero:** Mom + toddler side-by-side on the floor drawing together. The toddler's drawing is pinned to the fridge behind them.
+
+**Prompt:**
+
+```
+Photorealistic lifestyle photograph, 9:16 vertical aspect ratio.
+A young mom and her 3-year-old toddler sit on the living-room
+floor at 9pm, drawing together on white paper with crayons.
+The mom is on her stomach, propped on her elbows, drawing
+something clumsy herself. The toddler is sitting up, focused
+intensely on a stick-figure family drawing. The mom looks up
+at the toddler's drawing with a soft proud smile. The
+toddler's drawing is in soft focus on the paper — a wobbly
+house, stick figures, scribbled sky, classic 3-year-old art.
+Behind them, on the fridge in the kitchen, the toddler's
+earlier crayon drawings are pinned up with alphabet magnets.
+A small kraft envelope labeled "kid activities" sits empty on
+the floor beside them, a few crayons around it. Warm lamp
+light. A library book return slip on the coffee table. The
+mood is "this is the activity." iPhone 15 Pro photo aesthetic,
+natural grain, no studio lighting. Muted earth-tone palette.
+AUTHENTIC mom energy: chipped nail polish, hair tie on wrist,
+oversized sweater cuff. Real-life lived-in chaos. Faces in
+soft 3/4 view, NOT eye contact with camera. Documentary family
+moment, NOT staged portrait.
+
+NO text, NO letters, NO words, NO watermark, NO logos, NO
+readable currency, NO readable phone screens, NO AI-generated
+looking faces, NO plastic-looking textures, NO studio lighting.
+NO people facing camera.
+```
+
+**Save variants to:** `/Volumes/JC/projects/Apps/foldz/marketing/f8_carousel/01_base_photos/chatgpt_v8/S04_KID_ACT_v{NN}.png`
+
+**Backup prompt (if drawing-on-floor is too abstract):**
+
+```
+Tighter shot: just the toddler's hands and mom's hands both
+holding crayons, drawing on paper. The two pairs of hands
+meeting on the paper. No faces, just hands + crayons + paper.
+The "messy drawing counts" beat.
+```
