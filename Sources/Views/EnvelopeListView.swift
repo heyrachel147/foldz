@@ -5,6 +5,7 @@ struct EnvelopeListView: View {
     @EnvironmentObject var onboardingManager: OnboardingManager
     @EnvironmentObject var storeManager: StoreManager
     @EnvironmentObject var reviewManager: ReviewRequestManager
+    @Environment(\.colorScheme) private var colorScheme
     @Binding var showingAddEnvelope: Bool
 
     @State private var selectedEnvelopeForSpend: Envelope?
@@ -43,12 +44,12 @@ struct EnvelopeListView: View {
             if activeEnvelopes.isEmpty {
                 EmptyEnvelopesView()
                     .listRowSeparator(.hidden)
-                    .listRowBackground(BrandColors.cream)
+                    .listRowBackground(BrandColors.background(for: colorScheme))
                     .listRowInsets(EdgeInsets(top: 32, leading: 24, bottom: 32, trailing: 24))
             } else {
                 ForEach(activeEnvelopes) { envelope in
-                    EnvelopeRow(envelope: envelope)
-                        .listRowBackground(BrandColors.cream)
+                    EnvelopeRow(envelope: envelope, colorScheme: colorScheme)
+                        .listRowBackground(Color.clear)
                         .contentShape(Rectangle())
                         .onTapGesture {
                             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
@@ -74,7 +75,6 @@ struct EnvelopeListView: View {
                             .tint(BrandColors.sage)
                         }
                         .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                 }
             }
@@ -114,6 +114,8 @@ struct EnvelopeListView: View {
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(BrandColors.background(for: colorScheme))
         .navigationDestination(for: Envelope.self) { envelope in
             EnvelopeDetailView(envelope: envelope)
         }
@@ -137,16 +139,17 @@ struct EnvelopeListView: View {
 }
 
 struct AddEnvelopeCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         HStack {
             Image(systemName: "plus.circle")
                 .font(.system(size: 24))
-                .foregroundColor(BrandColors.sageMid)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
             Text("Add Envelope")
                 .font(.body)
                 .fontWeight(.medium)
-                .foregroundColor(BrandColors.sageMid)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
             Spacer()
         }
@@ -166,6 +169,7 @@ struct AddEnvelopeCard: View {
 struct EnvelopeRow: View {
     @EnvironmentObject var budgetStore: BudgetStore
     let envelope: Envelope
+    let colorScheme: ColorScheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -188,7 +192,7 @@ struct EnvelopeRow: View {
                     Text(envelope.name)
                         .font(.body)
                         .fontWeight(.semibold)
-                        .foregroundColor(BrandColors.sageDeep)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
 
@@ -196,13 +200,13 @@ struct EnvelopeRow: View {
                     HStack(spacing: 4) {
                         Text(CurrencyFormat.format(envelope.budgetedAmount))
                             .font(.caption)
-                            .foregroundColor(BrandColors.sageMid)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
 
                         if envelope.rolloverEnabled {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .font(.caption2)
-                                .foregroundColor(BrandColors.sageMuted)
+                                .foregroundColor(BrandColors.mutedText(for: colorScheme))
                         }
                     }
                 }
@@ -230,7 +234,7 @@ struct EnvelopeRow: View {
 
                     Text(spentText)
                         .font(.caption2)
-                        .foregroundColor(BrandColors.sageMuted)
+                        .foregroundColor(BrandColors.mutedText(for: colorScheme))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -256,7 +260,7 @@ struct EnvelopeRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(BrandColors.cream)
+                .fill(BrandColors.card(for: colorScheme))
                 .opacity(warningState == .empty ? 0.5 : 1.0)
                 .shadow(color: envelope.color.opacity(0.2), radius: 6, x: 0, y: 3)
         )
@@ -325,6 +329,7 @@ struct EnvelopeRow: View {
 /// Features the BrandMascot as a friendly nudge — replaces the generic
 /// iOS ContentUnavailableView which screamed "default Apple placeholder".
 struct EmptyEnvelopesView: View {
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         VStack(spacing: 16) {
             BrandMascot(.big)
@@ -332,11 +337,11 @@ struct EmptyEnvelopesView: View {
 
             Text("No envelopes yet")
                 .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(BrandColors.sageDeep)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
             Text("Stuff your first envelope to start budgeting. Think categories like Groceries, Dining, Transport.")
                 .font(.subheadline)
-                .foregroundColor(BrandColors.sageMid)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
         }

@@ -5,8 +5,13 @@ import SwiftUI
 /// The "Remaining" counter forces a fully-funded budget on first run.
 struct EnvelopeSetupView: View {
     @EnvironmentObject var budgetStore: BudgetStore
-    let totalIncome: Decimal
-    let onContinue: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    var totalIncome: Decimal?
+    var onContinue: (() -> Void)?
+
+    #if DEBUG
+    @AppStorage("foldz_preview_mode") private var previewMode: Bool = false
+    #endif
 
     @State private var envelopeInputs: [DraftEnvelope] = []
     @State private var didInitDefaults = false
@@ -50,36 +55,83 @@ struct EnvelopeSetupView: View {
     }
 
     private var remaining: Decimal {
-        totalIncome - totalAssigned
+        effectiveIncome - totalAssigned
     }
 
-    private var isFullyFunded: Bool {
-        remaining == 0 && totalAssigned > 0
+    /// Effective income with a debug default so the view always renders in screenshot mode.
+    private var effectiveIncome: Decimal {
+        #if DEBUG
+        if totalIncome == nil || previewMode {
+            return 100_000
+        }
+        #endif
+        return totalIncome ?? 100_000
+    }
+
+    /// Safe continue handler — no-ops in preview/screenshot mode.
+    private func safeOnContinue() {
+        #if DEBUG
+        if previewMode { return }
+        #endif
+        onContinue?()
+    }
+
+    /// User must allocate at least something, but doesn't need to fill 100% to proceed.
+    /// The "Remaining" counter is informational guidance, not a hard gate.
+    private var isReadyToContinue: Bool {
+        totalAssigned > 0
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header: mascot + text
-            HStack(spacing: 12) {
-                BrandMascot(.small)
-                    .frame(width: 40, height: 40)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Split your income")
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                    Text("You said \(CurrencyFormat.format(totalIncome)) / month")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+            // ── Centered mascot + coaching bubble (Step 1 highlight) ──────────
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(BrandColors.sageAccent.opacity(0.18))
+                        .frame(width: 80, height: 80)
+                    BrandMascot(.medium, animateBlink: true)
+                        .frame(width: 70, height: 70)
+                        .accessibilityLabel("Foldz mascot")
                 }
 
-                Spacer()
+                // Speech bubble
+                HStack(spacing: 6) {
+                    Image(systemName: "text.bubble.fill")
+                        .font(.system(size: 13))
+                        .foregroundColor(BrandColors.sage)
+                    Text("Split your income — tap an envelope to edit")
+                        .font(.subheadline)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(BrandColors.sage.opacity(0.08))
+                )
+                .accessibilityLabel("Instructions: Split your income across envelopes. Tap an envelope to edit the amount.")
+
+                // Inline title (below bubble, so the banner is self-contained)
+                Text("Split your income")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
+
+                Text("You said \(CurrencyFormat.format(effectiveIncome)) / month")
+                    .font(.subheadline)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
-            .padding(.horizontal, 24)
             .padding(.top, 16)
-            .padding(.bottom, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(BrandColors.background(for: colorScheme))
+            )
+            .padding(.horizontal, 16)
             .onAppear {
                 if !didInitDefaults {
-                    envelopeInputs = Self.makeDefaults(for: totalIncome)
+                    envelopeInputs = Self.makeDefaults(for: effectiveIncome)
                     didInitDefaults = true
                 }
             }
@@ -114,13 +166,13 @@ struct EnvelopeSetupView: View {
                             Text("Add envelope")
                         }
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
                                 .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))
-                                .foregroundColor(Color(.systemGray4))
+                                .foregroundColor(BrandColors.dividerColor(for: colorScheme))
                         )
                     }
                     .padding(.top, 4)
@@ -134,7 +186,7 @@ struct EnvelopeSetupView: View {
                 HStack {
                     Text("Remaining")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     Spacer()
                     Text(CurrencyFormat.format(remaining))
                         .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -148,7 +200,7 @@ struct EnvelopeSetupView: View {
             Button {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 commitEnvelopes()
-                onContinue()
+                safeOnContinue()
             } label: {
                 HStack(spacing: 6) {
                     Text("Start budgeting")
@@ -157,20 +209,20 @@ struct EnvelopeSetupView: View {
                 .font(.system(size: 18, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
-                .background(isFullyFunded ? BrandColors.sage : BrandColors.dividerStrong)
+                .background(isReadyToContinue ? BrandColors.sage : BrandColors.dividerStrong)
                 .foregroundColor(.white)
                 .cornerRadius(14)
             }
-            .disabled(!isFullyFunded)
+            .disabled(!isReadyToContinue)
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
     }
 
     private var remainingColor: Color {
-        if remaining == 0 { return .green }
+        if remaining == 0 { return BrandColors.sage }
         if remaining < 0 { return .orange }
-        return .secondary
+        return BrandColors.primaryText(for: colorScheme)
     }
 
     private func parsed(_ text: String) -> Decimal {
@@ -199,7 +251,7 @@ struct EnvelopeSetupView: View {
         }
         // Persist the income as the first record.
         budgetStore.addIncome(
-            amount: totalIncome,
+            amount: effectiveIncome,
             note: "Starting income",
             isRecurring: false
         )
@@ -212,6 +264,7 @@ private struct EnvelopeInputRow: View {
     let onAmountChange: (String) -> Void
     let onFocus: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var amountFocused: Bool
 
     private var color: Color {
@@ -238,7 +291,7 @@ private struct EnvelopeInputRow: View {
             HStack(spacing: 4) {
                 Text("$")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 TextField("0", text: Binding(
                     get: { draft.amountText },
                     set: { onAmountChange($0) }
@@ -253,18 +306,18 @@ private struct EnvelopeInputRow: View {
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Color(.tertiarySystemBackground))
+                    .fill(BrandColors.inputFill(for: colorScheme))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(isFocused ? Color.green.opacity(0.5) : Color.clear, lineWidth: 1.5)
+                    .strokeBorder(isFocused ? BrandColors.sage.opacity(0.5) : Color.clear, lineWidth: 1.5)
             )
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.secondarySystemBackground))
+                .fill(BrandColors.rowFill(for: colorScheme))
         )
         .onChange(of: amountFocused) { _, focused in
             if focused { onFocus() }

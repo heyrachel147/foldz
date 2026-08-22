@@ -3,6 +3,7 @@ import SwiftUI
 struct ExportView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var csvURL: URL?
     @State private var isGenerating = false
@@ -29,7 +30,7 @@ struct ExportView: View {
 
                 Text("Export your transactions for the current period as a CSV file.")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
 
@@ -37,7 +38,7 @@ struct ExportView: View {
                 VStack(spacing: 4) {
                     Text("Current Period")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     Text(budgetStore.selectedPeriod.displayName)
                         .font(.headline)
                 }
@@ -45,7 +46,7 @@ struct ExportView: View {
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(.secondarySystemBackground))
+                        .fill(BrandColors.card(for: colorScheme))
                 )
                 .padding(.horizontal, 24)
 
@@ -53,7 +54,7 @@ struct ExportView: View {
                 let transactionCount = periodTransactions.count
                 Text("\(transactionCount) transaction\(transactionCount == 1 ? "" : "s") to export")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                 Spacer()
                 Spacer()
@@ -85,7 +86,7 @@ struct ExportView: View {
                         .font(.system(size: 18, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(transactionCount > 0 ? Color.green : Color.gray)
+                        .background(transactionCount > 0 ? BrandColors.sage : BrandColors.sageMuted)
                         .foregroundColor(.white)
                         .cornerRadius(14)
                     }

@@ -3,6 +3,7 @@ import SwiftUI
 struct EditEnvelopeView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     let envelope: Envelope
 
@@ -42,7 +43,7 @@ struct EditEnvelopeView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Envelope Details")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 .textCase(.uppercase)
                                 .padding(.horizontal)
                                 .padding(.top, 20)
@@ -50,23 +51,26 @@ struct EditEnvelopeView: View {
                             VStack(spacing: 0) {
                                 TextField("Name", text: $name)
                                     .padding()
-                                    .background(Color(.systemBackground))
+                                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                                    .background(BrandColors.card(for: colorScheme))
 
                                 Divider()
                                     .padding(.leading)
 
                                 HStack {
                                     Text("$")
+                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                                     TextField("Amount", text: $budgetedAmount)
                                         .keyboardType(.decimalPad)
+                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                                 }
                                 .padding()
-                                .background(Color(.systemBackground))
+                                .background(BrandColors.card(for: colorScheme))
                             }
                             .cornerRadius(10)
                             .padding(.horizontal)
                         }
-                        .background(Color(.systemGroupedBackground))
+                        .background(BrandColors.background(for: colorScheme))
                         .padding(.bottom, 20)
                     }
 
@@ -74,7 +78,7 @@ struct EditEnvelopeView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Color")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .textCase(.uppercase)
                             .padding(.horizontal)
 
@@ -90,14 +94,14 @@ struct EditEnvelopeView: View {
                         .padding(.horizontal)
                     }
                     .padding(.vertical, 16)
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.background(for: colorScheme))
                     .padding(.bottom, 20)
 
                     // Icon picker outside Form
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Icon")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .textCase(.uppercase)
                             .padding(.horizontal)
 
@@ -114,21 +118,21 @@ struct EditEnvelopeView: View {
                         .padding(.horizontal)
                     }
                     .padding(.vertical, 16)
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.background(for: colorScheme))
                     .padding(.bottom, 20)
 
                     // Rollover toggle
                     VStack(spacing: 0) {
                         Toggle("Rollover leftover to next period", isOn: $rolloverEnabled)
                             .padding()
-                            .background(Color(.systemBackground))
+                            .background(BrandColors.card(for: colorScheme))
                             .cornerRadius(10)
                             .padding(.horizontal)
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .background(BrandColors.background(for: colorScheme))
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(BrandColors.background(for: colorScheme))
             .navigationTitle("Edit Envelope")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

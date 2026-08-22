@@ -8,6 +8,7 @@ struct FirstSpendDemoOverlay: View {
     let onDismiss: () -> Void
 
     @State private var chevronOffset: CGFloat = 0
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -22,7 +23,7 @@ struct FirstSpendDemoOverlay: View {
                         .fontWeight(.semibold)
                     Text("Try it with a small amount — say, $5")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 Spacer()
@@ -40,7 +41,7 @@ struct FirstSpendDemoOverlay: View {
                 }
                 .font(.caption)
                 .fontWeight(.medium)
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
         }
         .padding(.horizontal, 14)

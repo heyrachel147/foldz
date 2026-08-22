@@ -30,9 +30,17 @@ struct BrandMascot: View {
     }
 
     let size: Size
+    /// If true, the mascot blinks every ~4 s when it first appears.
+    /// The blink is a brief closed-eye moment — parents can trigger it
+    /// on appear via a binding, or leave it to the internal timer.
+    var animateBlink: Bool = false
 
-    init(_ size: Size = .big) {
+    @State private var shouldBlink: Bool = false
+    @State private var blinkTask: Task<Void, Never>?
+
+    init(_ size: Size = .big, animateBlink: Bool = false) {
         self.size = size
+        self.animateBlink = animateBlink
     }
 
     /// The point-size of the rendered coin. Larger sizes have more detail
@@ -117,17 +125,24 @@ struct BrandMascot: View {
                                                    lineCap: .round))
             }
 
-            // 6. Eyes — white circles with dark pupils.
+            // 6. Eyes — white circles with dark pupils (or closed slits when blinking).
             let eyeSize = rendersRichDetail ? CGSize(width: 24 * scale, height: 24 * scale)
                                               : CGSize(width: 11 * scale, height: 11 * scale)
-            drawEye(in: context,
-                    origin: CGPoint(x: 42 * scale, y: 66 * scale),
-                    size: eyeSize,
-                    scale: scale)
-            drawEye(in: context,
-                    origin: CGPoint(x: 76 * scale, y: 66 * scale),
-                    size: eyeSize,
-                    scale: scale)
+            if shouldBlink {
+                drawClosedEye(in: context,
+                              leftCenter: CGPoint(x: 54 * scale, y: 78 * scale),
+                              rightCenter: CGPoint(x: 88 * scale, y: 78 * scale),
+                              width: eyeSize.width, height: eyeSize.height)
+            } else {
+                drawEye(in: context,
+                        origin: CGPoint(x: 42 * scale, y: 66 * scale),
+                        size: eyeSize,
+                        scale: scale)
+                drawEye(in: context,
+                        origin: CGPoint(x: 76 * scale, y: 66 * scale),
+                        size: eyeSize,
+                        scale: scale)
+            }
 
             // 7. Blush (only at rich-detail sizes).
             if rendersRichDetail {
@@ -163,6 +178,34 @@ struct BrandMascot: View {
                                                lineCap: .round))
         }
         .frame(width: coinSize, height: coinSize)
+        .opacity(shouldBlink ? 0.3 : 1.0)
+        .accessibilityLabel("Foldz mascot")
+        .onAppear {
+            if animateBlink {
+                startBlinkTimer()
+            }
+        }
+        .onDisappear {
+            blinkTask?.cancel()
+        }
+    }
+
+    // MARK: - Blink timer
+
+    private func startBlinkTimer() {
+        blinkTask?.cancel()
+        blinkTask = Task { @MainActor in
+            // Wait a couple of seconds before first blink so it feels natural.
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            while !Task.isCancelled {
+                shouldBlink = true
+                // Hold eyes closed briefly.
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                shouldBlink = false
+                // Blink every ~4 s.
+                try? await Task.sleep(nanoseconds: 3_850_000_000)
+            }
+        }
     }
 
     // MARK: - Drawing helpers
@@ -265,6 +308,38 @@ struct BrandMascot: View {
             ))
         }
         context.fill(catchlight, with: .color(.white))
+    }
+
+    /// Draws a single closed eye as a downward-curving arc (lid over the eye socket).
+    private func drawClosedEye(in context: GraphicsContext,
+                               leftCenter: CGPoint,
+                               rightCenter: CGPoint,
+                               width: CGFloat,
+                               height: CGFloat) {
+        let lineWidth = max(2, height * 0.4)
+        let color = BrandColors.sageDeep
+
+        // Left eye — arc from left to right.
+        let leftArc = Path { p in
+            p.move(to: CGPoint(x: leftCenter.x - width / 2, y: leftCenter.y))
+            p.addQuadCurve(
+                to: CGPoint(x: leftCenter.x + width / 2, y: leftCenter.y),
+                control: CGPoint(x: leftCenter.x, y: leftCenter.y + height / 2)
+            )
+        }
+        context.stroke(leftArc, with: .color(color),
+                       style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+
+        // Right eye.
+        let rightArc = Path { p in
+            p.move(to: CGPoint(x: rightCenter.x - width / 2, y: rightCenter.y))
+            p.addQuadCurve(
+                to: CGPoint(x: rightCenter.x + width / 2, y: rightCenter.y),
+                control: CGPoint(x: rightCenter.x, y: rightCenter.y + height / 2)
+            )
+        }
+        context.stroke(rightArc, with: .color(color),
+                       style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
     }
 }
 

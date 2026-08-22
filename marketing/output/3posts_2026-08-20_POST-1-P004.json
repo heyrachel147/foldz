@@ -1,0 +1,21 @@
+{
+  "idea": "P-004 \u2014 Moment-Gap Entry Friction (REWRITE)",
+  "status": "Rewrite of C-004 (identity framing removed)",
+  "fold_position": "S8",
+  "caption_formula": "Scene \u2192 Foldz \u2192 observation",
+  "slides": [
+    "You paid $23 at the pharmacy for a hair tie.",
+    "The receipt was in your hand.",
+    "You thought: I'll put it in later.",
+    "Two days later you opened the app.",
+    "You typed: $23?",
+    "Was that the pharmacy?",
+    "Maybe it was the lunch.",
+    "You're guessing.",
+    "Foldz lives at the point of spend. Before the receipt disappears. Before the number gets fuzzy. The entry takes seconds, and by the time you're home the number is already where it belongs. The gap never opens."
+  ],
+  "caption_short": "The best time to record a purchase is when it happens. The only time you have is after. Foldz is already there.",
+  "caption_long": "You stood at the pharmacy counter and paid $23 for a hair tie. The receipt was in your hand. You thought: I'll put it in later.\n\nTwo days later you opened your budgeting app and sat down to record what happened. $23. Was that the pharmacy? Maybe it was lunch. You were guessing.\n\nThe gap between spent and recorded is where budgets quietly fall apart. During that gap, receipts disappear, amounts blur, context fades. By the time you sit down to catch up, you're already reconstructing.\n\nFoldz lives at the point of spend. The entry takes seconds, before the number gets fuzzy, before the receipt disappears. By the time you get home, it's already where it belongs. The gap never opens.",
+  "shareable_line": "NONE",
+  "worldview_reinforced": "Belief 6 + 11: Tiny repeated friction matters. The problem is usually design."
+}

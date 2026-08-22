@@ -6,6 +6,7 @@ struct SpendSheet: View {
     @EnvironmentObject var storeManager: StoreManager
     @EnvironmentObject var reviewManager: ReviewRequestManager
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     let envelope: Envelope
 
@@ -26,16 +27,16 @@ struct SpendSheet: View {
                             .foregroundColor(.yellow)
                         Text("Tap amounts to build your total")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         Spacer()
                         Button {
                             onboardingManager.dismissSpendSheetHint()
                         } label: {
                             Image(systemName: "xmark")
                                 .font(.system(size: 10, weight: .semibold))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 .padding(4)
-                                .background(Circle().fill(Color(.systemGray5)))
+                                .background(Circle().fill(BrandColors.softFill(for: colorScheme)))
                         }
                     }
                     .padding(.horizontal, 14)
@@ -58,7 +59,7 @@ struct SpendSheet: View {
                     HStack {
                         Text("Remaining")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         Text(CurrencyFormat.format(remaining))
                             .font(.subheadline)
                             .fontWeight(.semibold)
@@ -71,10 +72,10 @@ struct SpendSheet: View {
                 HStack {
                     Text(currencySymbol)
                         .font(.system(size: 32, weight: .light))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     Text(amountDisplayText)
                         .font(.system(size: 64, weight: .bold, design: .rounded))
-                        .foregroundColor(.primary)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .contentTransition(.numericText())
                 }
                 .frame(height: 80)
@@ -111,7 +112,7 @@ struct SpendSheet: View {
                 }) {
                     Text("Enter exact amount")
                         .font(.callout)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 Spacer()
@@ -136,7 +137,7 @@ struct SpendSheet: View {
                         dismiss()
                     }
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
                 .padding()
             }
@@ -196,7 +197,7 @@ struct SpendSheet: View {
     }
 
     private var confirmButtonColor: Color {
-        if amount == 0 { return .gray }
+        if amount == 0 { return BrandColors.dotInactive }
         if willBreak { return .orange }
 
         // Preview post-spend state color
@@ -319,6 +320,7 @@ struct QuickAmountButton: View {
 
 struct ClearButton: View {
     @Binding var currentAmount: Decimal
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: {
@@ -331,8 +333,8 @@ struct ClearButton: View {
                 .font(.system(size: 20, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .frame(height: 60)
-                .background(Color(.systemGray5))
-                .foregroundColor(.secondary)
+                .background(BrandColors.softFill(for: colorScheme))
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .cornerRadius(12)
         }
     }

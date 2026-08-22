@@ -3,6 +3,7 @@ import SwiftUI
 struct IncomeListView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var incomeToEdit: IncomeRecord?
 
@@ -27,7 +28,7 @@ struct IncomeListView: View {
                 Section("This Period") {
                     if periodIncome.isEmpty {
                         Text("No income this period")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .italic()
                     } else {
                         ForEach(periodIncome) { record in
@@ -41,7 +42,7 @@ struct IncomeListView: View {
                                         HStack(spacing: 4) {
                                             Text(record.note ?? "Income")
                                                 .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                             Text("(recurring)")
                                                 .font(.caption2)
                                                 .foregroundColor(.blue)
@@ -50,7 +51,7 @@ struct IncomeListView: View {
                                     Spacer()
                                     Text(record.date.formatted(date: .abbreviated, time: .omitted))
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 }
                             } else {
                                 // One-time income — editable
@@ -65,12 +66,12 @@ struct IncomeListView: View {
                                                 .foregroundColor(.primary)
                                             Text(record.note ?? "Income")
                                                 .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                         }
                                         Spacer()
                                         Text(record.date.formatted(date: .abbreviated, time: .omitted))
                                             .font(.caption)
-                                            .foregroundColor(.secondary)
+                                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                     }
                                 }
                             }
@@ -152,6 +153,7 @@ struct IncomeListView: View {
 
 private struct RecurringIncomeRow: View {
     let record: IncomeRecord
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let weekdayNames: [Int: String] = [
         1: "Sunday", 2: "Monday", 3: "Tuesday", 4: "Wednesday",
@@ -167,7 +169,7 @@ private struct RecurringIncomeRow: View {
                     .foregroundColor(.primary)
                 Text(record.note ?? "Recurring Income")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -177,7 +179,7 @@ private struct RecurringIncomeRow: View {
                 if let dayLabel = dayLabel {
                     Text(dayLabel)
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
             }
         }

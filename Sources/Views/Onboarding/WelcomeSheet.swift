@@ -11,6 +11,7 @@ import SwiftUI
 struct WelcomeSheet: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @EnvironmentObject var storeManager: StoreManager
+    @Environment(\.colorScheme) private var colorScheme
     let onDismiss: () -> Void
 
     @State private var step: Int = 0
@@ -60,7 +61,7 @@ struct WelcomeSheet: View {
                     ))
             }
         }
-        .background(BrandColors.cream)
+        .background(BrandColors.background(for: colorScheme))
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
         .interactiveDismissDisabled()
@@ -114,19 +115,20 @@ struct WelcomeSheet: View {
                 Circle()
                     .fill(BrandColors.sageAccent.opacity(0.18))
                     .frame(width: 80, height: 80)
-                BrandMascot(.medium)
+                BrandMascot(.medium, animateBlink: true)
                     .frame(width: 70, height: 70)
+                    .accessibilityLabel("Foldz mascot")
             }
             .padding(.bottom, 20)
 
             Text("Choose your budget period")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
-                .foregroundColor(BrandColors.sageDeep)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
                 .padding(.bottom, 8)
 
             Text("How often do you want to reset your spending?")
                 .font(.subheadline)
-                .foregroundColor(BrandColors.sageMid)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 28)
@@ -137,15 +139,17 @@ struct WelcomeSheet: View {
                     PeriodOptionCard(
                         period: period,
                         isSelected: selectedPeriod == period,
-                        isPremiumLocked: isLocked
-                    ) {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        if isLocked {
-                            showPaywall = true
-                        } else {
-                            selectedPeriod = period
-                        }
-                    }
+                        isPremiumLocked: isLocked,
+                        onTap: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            if isLocked {
+                                showPaywall = true
+                            } else {
+                                selectedPeriod = period
+                            }
+                        },
+                        colorScheme: colorScheme
+                    )
                 }
             }
             .padding(.horizontal, 24)
@@ -179,7 +183,7 @@ struct WelcomeSheet: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
             }
             .padding(.horizontal, 24)
@@ -208,20 +212,21 @@ struct WelcomeSheet: View {
                 Circle()
                     .fill(BrandColors.sageAccent.opacity(0.18))
                     .frame(width: 80, height: 80)
-                BrandMascot(.medium)
+                BrandMascot(.medium, animateBlink: true)
                     .frame(width: 70, height: 70)
+                    .accessibilityLabel("Foldz mascot")
             }
             .padding(.bottom, 20)
 
             Text("Your money, your currency")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
-                .foregroundColor(BrandColors.sageDeep)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
                 .padding(.bottom, 8)
                 .multilineTextAlignment(.center)
 
             Text("We'll use this for all your envelope amounts.")
                 .font(.subheadline)
-                .foregroundColor(BrandColors.sageMid)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 24)
@@ -237,17 +242,17 @@ struct WelcomeSheet: View {
                                 Text(currency.symbol)
                                     .font(.system(size: 18, weight: .bold, design: .rounded))
                                     .frame(width: 36, alignment: .leading)
-                                    .foregroundColor(BrandColors.sageDeep)
+                                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
                                 Text(currency.name)
                                     .font(.subheadline)
-                                    .foregroundColor(BrandColors.sageDeep)
+                                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
                                 Spacer()
 
                                 Text(currency.code)
                                     .font(.caption)
-                                    .foregroundColor(BrandColors.sageMid)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                                 if selectedCurrencyCode == currency.code {
                                     Image(systemName: "checkmark.circle.fill")
@@ -265,7 +270,7 @@ struct WelcomeSheet: View {
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(selectedCurrencyCode == currency.code
                                           ? BrandColors.sage.opacity(0.08)
-                                          : BrandColors.cream)
+                                          : BrandColors.background(for: colorScheme))
                             )
                         }
                     }
@@ -301,13 +306,14 @@ private struct PeriodOptionCard: View {
     let isSelected: Bool
     var isPremiumLocked: Bool = false
     let onTap: () -> Void
+    let colorScheme: ColorScheme
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 14) {
                 Image(systemName: period.iconName)
                     .font(.system(size: 20))
-                    .foregroundColor(isPremiumLocked ? BrandColors.sageMuted : (isSelected ? BrandColors.sage : BrandColors.sageMid))
+                    .foregroundColor(isPremiumLocked ? BrandColors.mutedText(for: colorScheme) : (isSelected ? BrandColors.sage : BrandColors.secondaryText(for: colorScheme)))
                     .frame(width: 28)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -315,7 +321,7 @@ private struct PeriodOptionCard: View {
                         Text(period.displayName)
                             .font(.body)
                             .fontWeight(.semibold)
-                            .foregroundColor(isPremiumLocked ? BrandColors.sageMuted : BrandColors.sageDeep)
+                            .foregroundColor(isPremiumLocked ? BrandColors.mutedText(for: colorScheme) : BrandColors.primaryText(for: colorScheme))
 
                         if isPremiumLocked {
                             Text("Premium")
@@ -330,7 +336,7 @@ private struct PeriodOptionCard: View {
 
                     Text(period.description)
                         .font(.caption)
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 Spacer()
@@ -338,7 +344,7 @@ private struct PeriodOptionCard: View {
                 if isPremiumLocked {
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundColor(BrandColors.sageMuted)
+                        .foregroundColor(BrandColors.mutedText(for: colorScheme))
                 } else if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 22))
@@ -353,7 +359,7 @@ private struct PeriodOptionCard: View {
             .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isPremiumLocked ? BrandColors.cream : (isSelected ? BrandColors.sage.opacity(0.08) : BrandColors.cream))
+                    .fill(isPremiumLocked ? BrandColors.background(for: colorScheme) : (isSelected ? BrandColors.sage.opacity(0.08) : BrandColors.background(for: colorScheme)))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)

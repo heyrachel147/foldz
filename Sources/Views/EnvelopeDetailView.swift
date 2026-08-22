@@ -5,6 +5,7 @@ struct EnvelopeDetailView: View {
     let envelope: Envelope
 
     @EnvironmentObject var onboardingManager: OnboardingManager
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showingAddTransaction = false
     @State private var showingEditEnvelope = false
     @State private var showingDeleteConfirmation = false
@@ -33,7 +34,7 @@ struct EnvelopeDetailView: View {
                         VStack {
                             Text("Budget")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             Text(CurrencyFormat.format(envelope.budgetedAmount))
                                 .font(.headline)
                         }
@@ -41,7 +42,7 @@ struct EnvelopeDetailView: View {
                         VStack {
                             Text("Spent")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             Text(CurrencyFormat.format(spentAmount))
                                 .font(.headline)
                                 .foregroundColor(.red)
@@ -50,7 +51,7 @@ struct EnvelopeDetailView: View {
                         VStack {
                             Text("Remaining")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             Text(CurrencyFormat.format(remainingAmount))
                                 .font(.headline)
                                 .foregroundColor(remainingColor)
@@ -66,7 +67,7 @@ struct EnvelopeDetailView: View {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(Color(.systemGray5))
+                            .fill(BrandColors.dividerColor(for: colorScheme))
 
                         RoundedRectangle(cornerRadius: 6)
                             .fill(progressColor)
@@ -78,7 +79,7 @@ struct EnvelopeDetailView: View {
                 HStack {
                     Text("\(progressPercentage)% spent")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     Spacer()
                     if envelope.rolloverEnabled {
                         Label("Rollover enabled", systemImage: "arrow.triangle.2.circlepath")
@@ -114,7 +115,7 @@ struct EnvelopeDetailView: View {
 
                 if filteredTransactions.isEmpty {
                     Text("No transactions yet")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         .italic()
                 } else {
                     ForEach(filteredTransactions) { transaction in
@@ -217,16 +218,18 @@ struct EnvelopeDetailView: View {
 
 struct TransactionRow: View {
     let transaction: Transaction
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(transaction.note ?? "Expense")
                     .font(.body)
+                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
                 Text(transaction.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
 
             Spacer()

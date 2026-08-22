@@ -7,6 +7,7 @@ struct OnboardingHintCard: View {
     var animated: Bool = false
     let onDismiss: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
     @State private var chevronOffset: CGFloat = 0
 
     var body: some View {
@@ -17,7 +18,7 @@ struct OnboardingHintCard: View {
 
             Text(text)
                 .font(.subheadline)
-                .foregroundColor(BrandColors.sageDeep)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
             Spacer()
 

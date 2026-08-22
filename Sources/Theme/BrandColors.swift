@@ -7,6 +7,7 @@
 //
 //  Spec source: strategy/02_brand_bible.md + Claude Design Envelope Grid Demo
 //  v1.0 — 2026-07-30
+//  v2.0 — Dark mode support added
 //
 
 import SwiftUI
@@ -119,6 +120,84 @@ enum BrandColors {
     /// Onboarding dot — for the page indicator pills in the welcome flow.
     static let dotActive   = sage
     static let dotInactive = Color(brandHex: "#2F5D45").opacity(0.20)
+
+    // MARK: - Dark mode palette
+
+    /// Dark mode page background — deep charcoal, not pure black.
+    /// Avoids the "harsh void" look of #000000.
+    static let darkCanvas   = Color(brandHex: "#1A1A1F")
+
+    /// Dark mode card surface — slightly lifted from canvas.
+    static let darkCard    = Color(brandHex: "#242429")
+
+    /// Dark mode input field fill — distinct from card to separate data entry areas.
+    static let darkInput   = Color(brandHex: "#2E2E35")
+
+    /// Dark mode primary text — warm white, not pure #FFFFFF.
+    /// Pure white causes eye strain and looks cheap.
+    static let darkTextPrimary   = Color(brandHex: "#F5F0E8")
+
+    /// Dark mode secondary text.
+    static let darkTextSecondary = Color(brandHex: "#F5F0E8").opacity(0.55)
+
+    /// Dark mode tertiary text / placeholders.
+    static let darkTextMuted     = Color(brandHex: "#F5F0E8").opacity(0.35)
+
+    /// Dark mode divider — 15% white.
+    static let darkDivider = Color.white.opacity(0.12)
+
+    // MARK: - Dark mode helpers
+
+    /// Returns the appropriate background color for the current color scheme.
+    /// All view backgrounds should use this instead of hardcoded colors.
+    static func background(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkCanvas : cream
+    }
+
+    /// Returns the appropriate card color for the current color scheme.
+    static func card(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkCard : card
+    }
+
+    /// Returns the appropriate page/canvas color for the current scheme.
+    static func page(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkCanvas : creamPage
+    }
+
+    /// Returns the appropriate input field fill for the current color scheme.
+    static func inputFill(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkInput : Color(brandHex: "#F0F0EB")
+    }
+
+    /// Returns the appropriate row/card fill for envelope rows.
+    static func rowFill(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkCard : Color(brandHex: "#E8E4D8")
+    }
+
+    /// Returns the appropriate text color for secondary/label text.
+    static func secondaryText(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkTextSecondary : sageMid
+    }
+
+    /// Returns the appropriate primary text color.
+    static func primaryText(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkTextPrimary : sageDeep
+    }
+
+    /// Returns the appropriate muted/tertiary text color.
+    static func mutedText(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkTextMuted : sageMuted
+    }
+
+    /// Returns the appropriate divider color.
+    static func dividerColor(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkDivider : divider
+    }
+
+    /// Returns a subtle fill color for interactive elements.
+    static func softFill(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.white.opacity(0.06) : softFill
+    }
 
     // MARK: - Category colors (5-color picker, replaces 12-color grid)
 

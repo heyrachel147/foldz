@@ -4,6 +4,7 @@ import SwiftUI
 /// Aha in 8 seconds: type your real take-home income, see a privacy note right under the field.
 struct IncomeInputView: View {
     @EnvironmentObject var budgetStore: BudgetStore
+    @Environment(\.colorScheme) private var colorScheme
     let onContinue: (Decimal) -> Void
 
     @State private var incomeText: String = ""
@@ -34,12 +35,12 @@ struct IncomeInputView: View {
                 VStack(spacing: 8) {
                     Text("Money in. Spending out.")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundColor(BrandColors.sageDeep)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .multilineTextAlignment(.center)
 
                     Text("Stop being surprised.")
                         .font(.subheadline)
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         .multilineTextAlignment(.center)
                 }
             }
@@ -51,16 +52,16 @@ struct IncomeInputView: View {
                 Text("What's your take-home income each month?")
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .foregroundColor(BrandColors.sageMid)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(currencySymbol)
                         .font(.system(size: 32, weight: .light, design: .rounded))
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                     TextField("0", text: $incomeText)
                         .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundColor(BrandColors.sageDeep)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .keyboardType(.decimalPad)
                         .focused($isFieldFocused)
                         .multilineTextAlignment(.leading)
@@ -75,7 +76,7 @@ struct IncomeInputView: View {
                 .padding(.vertical, 16)
                 .background(
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(BrandColors.cream)
+                        .fill(BrandColors.background(for: colorScheme))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
@@ -84,7 +85,7 @@ struct IncomeInputView: View {
 
                 Text("per month")
                     .font(.caption)
-                    .foregroundColor(BrandColors.sageMid)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
             .padding(.horizontal, 24)
 
@@ -97,7 +98,7 @@ struct IncomeInputView: View {
 
                 Text("Your budget data stays on your device. Nothing synced, nothing uploaded.")
                     .font(.caption)
-                    .foregroundColor(BrandColors.sageMid)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 16)
@@ -129,6 +130,7 @@ struct IncomeInputView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
+        .background(BrandColors.background(for: colorScheme))
         .onAppear {
             // Auto-focus the field so the keyboard appears immediately.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {

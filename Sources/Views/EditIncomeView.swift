@@ -68,7 +68,7 @@ struct EditIncomeView: View {
                     Section {
                         Text(helperText)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.sageMid)
                     }
                 }
             }

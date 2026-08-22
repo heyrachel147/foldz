@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject var storeManager: StoreManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var showingPaywall = false
     @State private var showingExport = false
@@ -40,14 +41,14 @@ struct SettingsView: View {
                                         .foregroundColor(.primary)
                                     Text("Advanced periods · CSV export · Support development")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 }
 
                                 Spacer()
 
                                 Image(systemName: "chevron.right")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             }
                         }
                     }
@@ -66,7 +67,7 @@ struct SettingsView: View {
                                     .foregroundColor(.primary)
                                 Text("Thank you for supporting Foldz!")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             }
                         }
                     }
@@ -95,7 +96,7 @@ struct SettingsView: View {
                                     .foregroundColor(.primary)
                                 Text("Export transactions for the current period")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             }
 
                             Spacer()
@@ -103,7 +104,7 @@ struct SettingsView: View {
                             if !storeManager.isPremium {
                                 Image(systemName: "lock.fill")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             }
                         }
                     }
@@ -146,7 +147,7 @@ struct SettingsView: View {
 
                                     Text(period.description)
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 }
 
                                 Spacer()
@@ -154,7 +155,7 @@ struct SettingsView: View {
                                 if isLocked {
                                     Image(systemName: "lock.fill")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 } else if budgetStore.budgetPeriod == period {
                                     Image(systemName: "checkmark")
                                         .foregroundColor(.green)
@@ -197,7 +198,7 @@ struct SettingsView: View {
                                     HStack(spacing: 6) {
                                         Text("Monday / Sunday")
                                             .font(.body)
-                                            .foregroundColor(.secondary)
+                                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                                         Text("Premium")
                                             .font(.caption2)
@@ -210,14 +211,14 @@ struct SettingsView: View {
 
                                     Text("Choose when your week starts")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                                 }
 
                                 Spacer()
 
                                 Image(systemName: "lock.fill")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             }
                         }
                     }
@@ -228,10 +229,10 @@ struct SettingsView: View {
                         Text("How periods work")
                             .font(.caption)
                             .fontWeight(.semibold)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         Text("Your envelope spending resets at the start of each \(budgetStore.budgetPeriod.displayName.lowercased()) period. Income is tracked per period — use recurring income to auto-fill each period.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     }
                 }
 
@@ -248,7 +249,7 @@ struct SettingsView: View {
                             Spacer()
                             Image(systemName: "arrow.up.right.square")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         }
                     }
                     .accessibilityHint("Opens the Foldz Privacy Policy in your browser.")
@@ -265,7 +266,7 @@ struct SettingsView: View {
                             Spacer()
                             Image(systemName: "arrow.up.right.square")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         }
                     }
 
@@ -281,7 +282,7 @@ struct SettingsView: View {
                             Spacer()
                             Image(systemName: "arrow.up.right.square")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         }
                     }
                 }
@@ -296,7 +297,7 @@ struct SettingsView: View {
                             Spacer()
                             Image(systemName: "arrow.up.right.square")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         }
                     }
                     .accessibilityHint("Opens the App Store to rate Foldz.")

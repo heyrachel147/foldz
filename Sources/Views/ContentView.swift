@@ -4,6 +4,7 @@ struct ContentView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @EnvironmentObject var onboardingManager: OnboardingManager
     @EnvironmentObject var storeManager: StoreManager
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var reviewManager = ReviewRequestManager()
     @State private var showingAddIncome = false
     @State private var showingAddEnvelope = false
@@ -21,7 +22,8 @@ struct ContentView: View {
                     showingAddIncome: $showingAddIncome,
                     onPreviousPeriod: { budgetStore.selectPreviousPeriod() },
                     onNextPeriod: { budgetStore.selectNextPeriod() },
-                    onResetPeriod: { budgetStore.selectCurrentPeriod() }
+                    onResetPeriod: { budgetStore.selectCurrentPeriod() },
+                    colorScheme: colorScheme
                 )
 
                 // Income hint
@@ -62,7 +64,7 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "gearshape")
                             .font(.body)
-                            .foregroundColor(BrandColors.sageDeep)
+                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
                     }
                 }
 
@@ -141,15 +143,25 @@ struct ContentView: View {
                 }
             }
             .onAppear {
-                // Clear any stale debug flags — actual flag-setting is done in WelcomeSheet.onAppear
                 let args = ProcessInfo.processInfo.arguments
                 if args.contains("-showPaywall") || args.contains("-showSpendSheet") {
-                    // Reset flags; WelcomeSheet.onAppear will set them before dismissing
                     onboardingManager.debugShowPaywall = false
                     onboardingManager.debugShowSpendSheet = false
                 }
+                // Screenshot helper: skip welcome, jump straight to EnvelopeSetupView
+                if args.contains("-screenshotMode") {
+                    onboardingManager.welcomeSeen = true
+                }
             }
             #endif
+            .fullScreenCover(isPresented: Binding(
+                get: { ProcessInfo.processInfo.arguments.contains("-screenshotMode") },
+                set: { _ in }
+            )) {
+                EnvelopeSetupView()
+                    .environmentObject(budgetStore)
+                    .environmentObject(storeManager)
+            }
         }
     }
 }
@@ -162,6 +174,7 @@ struct ReadyToAssignBanner: View {
     let onPreviousPeriod: () -> Void
     let onNextPeriod: () -> Void
     let onResetPeriod: () -> Void
+    let colorScheme: ColorScheme
 
     var body: some View {
         VStack(spacing: 6) {
@@ -170,18 +183,18 @@ struct ReadyToAssignBanner: View {
                 Button(action: onPreviousPeriod) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 Text(periodDisplayName)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .foregroundColor(BrandColors.sageMid)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                 Button(action: onNextPeriod) {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 if !isCurrentPeriod {
@@ -199,7 +212,7 @@ struct ReadyToAssignBanner: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(headerText)
                         .font(.caption)
-                        .foregroundColor(BrandColors.sageMid)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                     Text(CurrencyFormat.format(amount))
                         .font(.system(size: 28, weight: .bold, design: .rounded))
@@ -208,7 +221,7 @@ struct ReadyToAssignBanner: View {
                     if amount < 0 {
                         Text("Move money out of envelopes or add income")
                             .font(.caption2)
-                            .foregroundColor(BrandColors.sageMid)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     }
                 }
 
@@ -231,7 +244,7 @@ struct ReadyToAssignBanner: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(BrandColors.cream)
+        .background(BrandColors.background(for: colorScheme))
         .shadow(color: BrandColors.sage.opacity(0.06), radius: 2, y: 2)
     }
 
@@ -245,7 +258,7 @@ struct ReadyToAssignBanner: View {
         } else if amount < 0 {
             return BrandColors.overBudget
         } else {
-            return BrandColors.sageDeep
+            return BrandColors.primaryText(for: colorScheme)
         }
     }
 }

@@ -4,6 +4,7 @@ struct BreakEnvelopeSheet: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @EnvironmentObject var storeManager: StoreManager
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     let envelope: Envelope
     let spendAmount: Decimal
@@ -39,7 +40,7 @@ struct BreakEnvelopeSheet: View {
                         .fontWeight(.semibold)
                         .multilineTextAlignment(.center)
                 }
-                .foregroundColor(.secondary)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .padding(.horizontal)
 
                 Spacer()
@@ -57,8 +58,8 @@ struct BreakEnvelopeSheet: View {
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color(.systemGray5))
-                            .foregroundColor(.primary)
+                            .background(BrandColors.softFill(for: colorScheme))
+                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
                             .cornerRadius(12)
                     }
 
@@ -101,7 +102,7 @@ struct BreakEnvelopeSheet: View {
                     } label: {
                         Text("Premium gives you more control over budgeting periods.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
                     }
@@ -143,6 +144,7 @@ struct BreakEnvelopeSheet: View {
 struct TransferSelectorSheet: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     let targetEnvelope: Envelope
     let amountNeeded: Decimal
@@ -154,7 +156,7 @@ struct TransferSelectorSheet: View {
                 Section {
                     Text("Move \(CurrencyFormat.format(amountNeeded)) from:")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
 
                 Section {
@@ -176,7 +178,7 @@ struct TransferSelectorSheet: View {
                                 // Name
                                 Text(envelope.name)
                                     .font(.body)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
                                 Spacer()
 
@@ -184,7 +186,7 @@ struct TransferSelectorSheet: View {
                                 Text(CurrencyFormat.format(remaining(for: envelope)))
                                     .font(.body)
                                     .fontWeight(.semibold)
-                                    .foregroundColor(canCover(envelope) ? .green : .secondary)
+                                    .foregroundColor(canCover(envelope) ? .green : BrandColors.secondaryText(for: colorScheme))
                             }
                         }
                         .disabled(!canCover(envelope))

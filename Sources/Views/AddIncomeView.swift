@@ -3,6 +3,7 @@ import SwiftUI
 struct AddIncomeView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var amount: String = ""
     @State private var note: String = ""
@@ -60,11 +61,11 @@ struct AddIncomeView: View {
                     if isRecurring {
                         Text(helperText)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     } else {
                         Text("This income will be added to \"\(budgetStore.selectedPeriod.displayName)\" where you can allocate it to your envelopes.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     }
                 }
             }
