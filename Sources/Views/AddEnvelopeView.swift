@@ -9,117 +9,134 @@ struct AddEnvelopeView: View {
     @State private var budgetedAmount: String = ""
     @State private var selectedColor: String = BrandColors.categoryColors.first!
     @State private var selectedIcon: String = BrandColors.categoryIcons.first!
+    @State private var setAmount: Bool = true
 
     private let colors = BrandColors.categoryColors
 
-    private let icons = [
-        "folder.fill", "cart.fill", "house.fill", "car.fill",
-        "heart.fill", "creditcard.fill", "gamecontroller.fill", "graduationcap.fill",
-        "briefcase.fill", "airplane", "fork.knife", "dollarsign.circle.fill"
-    ]
-
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    // Form section for text inputs
-                    VStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Envelope Details")
-                                .font(.caption)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Create a new envelope")
+                                .font(Typography.formHeader)
+                                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            Text("Give your money a purpose.")
+                                .font(Typography.subtitle)
                                 .foregroundColor(BrandColors.secondaryText(for: colorScheme))
-                                .textCase(.uppercase)
-                                .padding(.horizontal)
-                                .padding(.top, 20)
-
-                            VStack(spacing: 0) {
-                                TextField("Name (e.g., Groceries)", text: $name)
-                                    .padding()
-                                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
-                                    .background(BrandColors.inputFill(for: colorScheme))
-
-                                Divider()
-                                    .background(BrandColors.dividerColor(for: colorScheme))
-                                    .padding(.leading)
-
-                                HStack {
-                                    Text("$")
-                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
-                                    TextField("Amount", text: $budgetedAmount)
-                                        .keyboardType(.decimalPad)
-                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
-                                }
-                                .padding()
-                                .background(BrandColors.inputFill(for: colorScheme))
-                            }
-                            .cornerRadius(10)
-                            .padding(.horizontal)
                         }
-                        .background(BrandColors.page(for: colorScheme))
-                        .padding(.bottom, 20)
-                    }
+                        .padding(.top, 18)
 
-                    // Color picker outside Form
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Color")
-                            .font(.caption)
-                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
-                            .textCase(.uppercase)
-                            .padding(.horizontal)
+                        TextField("Name your envelope", text: $name)
+                            .font(Typography.bodyMedium)
+                            .padding(.horizontal, 14)
+                            .frame(height: 48)
+                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(BrandColors.card(for: colorScheme))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                                    )
+                            )
 
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
+                        HStack(spacing: 13) {
                             ForEach(colors, id: \.self) { color in
                                 ColorButton(
                                     color: color,
                                     isSelected: selectedColor == color,
-                                    action: { selectedColor = color }
+                                    action: {
+                                        selectedColor = color
+                                        if let index = colors.firstIndex(of: color),
+                                           BrandColors.categoryIcons.indices.contains(index) {
+                                            selectedIcon = BrandColors.categoryIcons[index]
+                                        }
+                                    }
                                 )
                             }
                         }
-                        .padding(.horizontal)
-                    }
-                    .padding(.vertical, 16)
-                    .background(BrandColors.page(for: colorScheme))
-                    .padding(.bottom, 20)
 
-                    // Icon picker outside Form
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Icon")
-                            .font(.caption)
-                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
-                            .textCase(.uppercase)
-                            .padding(.horizontal)
+                        VStack(spacing: 0) {
+                            Toggle("Set amount (optional)", isOn: $setAmount)
+                                .font(Typography.link)
+                                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                                .tint(BrandColors.sage)
+                                .padding(.horizontal, 14)
+                                .frame(height: 48)
 
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
-                            ForEach(icons, id: \.self) { icon in
-                                IconButton(
-                                    icon: icon,
-                                    color: selectedColor,
-                                    isSelected: selectedIcon == icon,
-                                    action: { selectedIcon = icon }
-                                )
+                            if setAmount {
+                                Divider()
+                                    .background(BrandColors.dividerColor(for: colorScheme))
+                                    .padding(.leading, 14)
+
+                                HStack(spacing: 10) {
+                                    Text("$")
+                                        .font(Typography.body)
+                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                                    TextField("0.00", text: $budgetedAmount)
+                                        .keyboardType(.decimalPad)
+                                        .font(Typography.bodyMedium)
+                                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                                }
+                                .padding(.horizontal, 14)
+                                .frame(height: 54)
                             }
                         }
-                        .padding(.horizontal)
-                    }
-                    .padding(.vertical, 16)
-                    .background(BrandColors.page(for: colorScheme))
-                    .padding(.bottom, 20)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(BrandColors.card(for: colorScheme))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                                )
+                        )
 
-                    // Rollover toggle
-                    VStack(spacing: 0) {
-                        Toggle("Rollover leftover to next period", isOn: .constant(true))
-                            .padding()
-                            .tint(BrandColors.sage)
-                            .background(BrandColors.inputFill(for: colorScheme))
-                            .cornerRadius(10)
-                            .padding(.horizontal)
+                        HStack {
+                            Text("Reset")
+                                .font(Typography.link)
+                                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            Spacer()
+                            Text(budgetStore.budgetPeriod.displayName)
+                                .font(Typography.subtitle)
+                                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(BrandColors.mutedText(for: colorScheme))
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(height: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(BrandColors.card(for: colorScheme))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                                )
+                        )
                     }
-                    .background(BrandColors.page(for: colorScheme))
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
                 }
+
+                Button {
+                    saveEnvelope()
+                } label: {
+                    Text("Create envelope")
+                        .font(Typography.cta)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(isSaveDisabled ? BrandColors.dotInactive : BrandColors.sage)
+                        .foregroundColor(BrandColors.cream)
+                        .cornerRadius(8)
+                }
+                .disabled(isSaveDisabled)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
             }
             .background(BrandColors.page(for: colorScheme))
-            .navigationTitle("New Envelope")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -128,23 +145,20 @@ struct AddEnvelopeView: View {
                     }
                     .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
-                        saveEnvelope()
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundColor(BrandColors.sage)
-                    .disabled(name.isEmpty || budgetedAmount.isEmpty)
-                }
             }
         }
     }
 
+    private var isSaveDisabled: Bool {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        (setAmount && !budgetedAmount.isEmpty && Decimal(string: budgetedAmount) == nil)
+    }
+
     private func saveEnvelope() {
-        guard let amount = Decimal(string: budgetedAmount) else { return }
+        let amount = setAmount ? (Decimal(string: budgetedAmount) ?? 0) : 0
 
         budgetStore.createEnvelope(
-            name: name,
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             budgetedAmount: amount,
             colorHex: selectedColor,
             iconName: selectedIcon
@@ -161,17 +175,17 @@ struct ColorButton: View {
 
     var body: some View {
         Button(action: action) {
-            Circle()
+            RoundedRectangle(cornerRadius: 6)
                 .fill(Color(hex: color) ?? .green)
-                .frame(width: 40, height: 40)
+                .frame(width: 34, height: 34)
                 .overlay(
-                    Circle()
-                        .stroke(BrandColors.primaryText(for: colorScheme), lineWidth: isSelected ? 3 : 0)
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(BrandColors.primaryText(for: colorScheme), lineWidth: isSelected ? 2 : 0)
                 )
                 .overlay(
                     Image(systemName: "checkmark")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(BrandColors.cream)
                         .opacity(isSelected ? 1 : 0)
                 )
         }

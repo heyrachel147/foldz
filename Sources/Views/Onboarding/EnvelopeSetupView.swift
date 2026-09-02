@@ -16,6 +16,7 @@ struct EnvelopeSetupView: View {
     @State private var envelopeInputs: [DraftEnvelope] = []
     @State private var didInitDefaults = false
     @FocusState private var focusedField: Int?
+    @State private var editingDraft: DraftEnvelope?
 
     struct DraftEnvelope: Identifiable {
         let id = UUID()
@@ -84,40 +85,31 @@ struct EnvelopeSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // ── Centered mascot + coaching bubble (Step 1 highlight) ──────────
-            VStack(spacing: 10) {
-                ZStack {
-                    Circle()
-                        .fill(BrandColors.sageAccent.opacity(0.18))
-                        .frame(width: 80, height: 80)
-                    BrandMascot(.medium, animateBlink: true)
-                        .frame(width: 70, height: 70)
-                        .accessibilityLabel("Foldz mascot")
-                }
+            // ── Mascot + headline (Step 2 of onboarding story) ─────────────────
+            VStack(spacing: 20) {
+                FoldzMascotAnimation(asset: .assign, width: 160)
 
-                // Speech bubble
-                HStack(spacing: 6) {
-                    Image(systemName: "text.bubble.fill")
-                        .font(.system(size: 13))
-                        .foregroundColor(BrandColors.sage)
-                    Text("Split your income — tap an envelope to edit")
-                        .font(.subheadline)
+                VStack(spacing: 12) {
+                    Text("Give your money somewhere to belong.")
+                        .font(.system(size: 28, weight: .semibold, design: .serif))
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(4)
+
+                    Text("Put every dollar in its place so your plan is easy to follow.")
+                        .font(.system(size: 15, weight: .regular))
                         .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(6)
+                        .padding(.horizontal, 32)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(BrandColors.sage.opacity(0.08))
-                )
-                .accessibilityLabel("Instructions: Split your income across envelopes. Tap an envelope to edit the amount.")
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
 
-                // Inline title (below bubble, so the banner is self-contained)
-                Text("Split your income")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
-
-                Text("You said \(CurrencyFormat.format(effectiveIncome)) / month")
+            // ── Income banner ───────────────────────────────────────────────────
+            VStack(spacing: 0) {
+                Text("\(CurrencyFormat.format(effectiveIncome)) available this period")
                     .font(.subheadline)
                     .foregroundColor(BrandColors.secondaryText(for: colorScheme))
             }
@@ -146,7 +138,8 @@ struct EnvelopeSetupView: View {
                             onAmountChange: { newValue in
                                 envelopeInputs[idx].amountText = newValue
                             },
-                            onFocus: { focusedField = idx }
+                            onFocus: { focusedField = idx },
+                            onTap: { editingDraft = envelopeInputs[idx] }
                         )
                     }
 
@@ -184,7 +177,7 @@ struct EnvelopeSetupView: View {
             VStack(spacing: 4) {
                 Divider()
                 HStack {
-                    Text("Remaining")
+                    Text("Ready to assign")
                         .font(.subheadline)
                         .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                     Spacer()
@@ -203,19 +196,36 @@ struct EnvelopeSetupView: View {
                 safeOnContinue()
             } label: {
                 HStack(spacing: 6) {
-                    Text("Start budgeting")
+                    Text("Continue")
                     Image(systemName: "arrow.right")
                 }
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 17, weight: .medium))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
                 .background(isReadyToContinue ? BrandColors.sage : BrandColors.dividerStrong)
                 .foregroundColor(.white)
-                .cornerRadius(14)
+                .cornerRadius(16)
             }
             .disabled(!isReadyToContinue)
             .padding(.horizontal, 24)
-            .padding(.bottom, 16)
+            .padding(.bottom, 34)
+        }
+        .sheet(item: $editingDraft) { draft in
+            EditDraftEnvelopeSheet(
+                draft: draft,
+                onSave: { updated in
+                    if let idx = envelopeInputs.firstIndex(where: { $0.id == updated.id }) {
+                        envelopeInputs[idx] = updated
+                    }
+                    editingDraft = nil
+                },
+                onDelete: {
+                    if let idx = envelopeInputs.firstIndex(where: { $0.id == draft.id }) {
+                        envelopeInputs.remove(at: idx)
+                    }
+                    editingDraft = nil
+                }
+            )
         }
     }
 
@@ -263,6 +273,7 @@ private struct EnvelopeInputRow: View {
     let isFocused: Bool
     let onAmountChange: (String) -> Void
     let onFocus: () -> Void
+    let onTap: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var amountFocused: Bool
@@ -319,6 +330,8 @@ private struct EnvelopeInputRow: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(BrandColors.rowFill(for: colorScheme))
         )
+        .contentShape(Rectangle())
+        .onTapGesture { onTap() }
         .onChange(of: amountFocused) { _, focused in
             if focused { onFocus() }
         }
@@ -328,4 +341,162 @@ private struct EnvelopeInputRow: View {
 #Preview {
     EnvelopeSetupView(totalIncome: 3200, onContinue: {})
         .environmentObject(BudgetStore())
+}
+
+// MARK: - Edit Draft Envelope Sheet
+
+private struct EditDraftEnvelopeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    let draft: EnvelopeSetupView.DraftEnvelope
+    let onSave: (EnvelopeSetupView.DraftEnvelope) -> Void
+    let onDelete: () -> Void
+
+    @State private var name: String
+    @State private var amountText: String
+    @State private var selectedColor: String
+    @State private var selectedIcon: String
+
+    private let colors = [
+        "#4A8C6F", "#5C8A99", "#8B5A5A", "#6B5B95",
+        "#D4A574", "#88B04B", "#F7CAC9", "#92A8D1",
+        "#955251", "#B565A7", "#009B77", "#DD4124"
+    ]
+
+    private let icons = [
+        "folder.fill", "cart.fill", "house.fill", "car.fill",
+        "heart.fill", "creditcard.fill", "gamecontroller.fill", "graduationcap.fill",
+        "briefcase.fill", "airplane", "fork.knife", "dollarsign.circle.fill"
+    ]
+
+    init(draft: EnvelopeSetupView.DraftEnvelope, onSave: @escaping (EnvelopeSetupView.DraftEnvelope) -> Void, onDelete: @escaping () -> Void) {
+        self.draft = draft
+        self.onSave = onSave
+        self.onDelete = onDelete
+        _name = State(initialValue: draft.name)
+        _amountText = State(initialValue: draft.amountText)
+        _selectedColor = State(initialValue: draft.colorHex)
+        _selectedIcon = State(initialValue: draft.iconName)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 0) {
+                    // Name & Amount
+                    VStack(spacing: 0) {
+                        TextField("Name", text: $name)
+                            .padding()
+                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            .background(BrandColors.inputFill(for: colorScheme))
+
+                        Divider()
+                            .background(BrandColors.dividerColor(for: colorScheme))
+                            .padding(.leading)
+
+                        HStack {
+                            Text("$")
+                                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            TextField("Amount", text: $amountText)
+                                .keyboardType(.decimalPad)
+                                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        }
+                        .padding()
+                        .background(BrandColors.inputFill(for: colorScheme))
+                    }
+                    .cornerRadius(10)
+                    .padding(.horizontal)
+                    .padding(.top, 20)
+                    .padding(.bottom, 24)
+
+                    // Color picker
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Color")
+                            .font(.caption)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                            .textCase(.uppercase)
+                            .padding(.horizontal)
+
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
+                            ForEach(colors, id: \.self) { color in
+                                ColorButton(
+                                    color: color,
+                                    isSelected: selectedColor == color,
+                                    action: { selectedColor = color }
+                                )
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .padding(.vertical, 16)
+                    .background(BrandColors.page(for: colorScheme))
+                    .padding(.bottom, 20)
+
+                    // Icon picker
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Icon")
+                            .font(.caption)
+                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                            .textCase(.uppercase)
+                            .padding(.horizontal)
+
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
+                            ForEach(icons, id: \.self) { icon in
+                                IconButton(
+                                    icon: icon,
+                                    color: selectedColor,
+                                    isSelected: selectedIcon == icon,
+                                    action: { selectedIcon = icon }
+                                )
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .padding(.vertical, 16)
+                    .background(BrandColors.page(for: colorScheme))
+                    .padding(.bottom, 20)
+
+                    // Delete button
+                    Button(role: .destructive) {
+                        onDelete()
+                        dismiss()
+                    } label: {
+                        Text("Delete Envelope")
+                            .font(.body)
+                            .fontWeight(.medium)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .background(BrandColors.page(for: colorScheme))
+                    .padding(.horizontal)
+                }
+            }
+            .background(BrandColors.page(for: colorScheme))
+            .navigationTitle("Edit Envelope")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Save") {
+                        var updated = draft
+                        updated.name = name
+                        updated.amountText = amountText
+                        updated.colorHex = selectedColor
+                        updated.iconName = selectedIcon
+                        onSave(updated)
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(BrandColors.sage)
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || amountText.isEmpty)
+                }
+            }
+        }
+    }
 }

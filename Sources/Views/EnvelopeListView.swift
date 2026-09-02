@@ -1,3 +1,11 @@
+//
+//  EnvelopeListView.swift
+//  Foldz
+//
+//  Main envelope list — now with the Good morning greeting in the header
+//  and refreshed empty state using MascotPose (placeholder until images provided).
+//
+
 import SwiftUI
 
 struct EnvelopeListView: View {
@@ -19,7 +27,7 @@ struct EnvelopeListView: View {
     var body: some View {
         List {
             // Onboarding hint card
-            if let hint = onboardingManager.activeListHint, !activeEnvelopes.isEmpty {
+            if let hint = onboardingManager.activeListHint(hasEnvelopes: !activeEnvelopes.isEmpty, hasTransactions: !budgetStore.transactions.isEmpty), !activeEnvelopes.isEmpty {
                 OnboardingHintCard(
                     icon: hint == .tapToSpend ? "hand.tap.fill" : "hand.draw.fill",
                     text: hint == .tapToSpend
@@ -42,10 +50,14 @@ struct EnvelopeListView: View {
             }
 
             if activeEnvelopes.isEmpty {
-                EmptyEnvelopesView()
+                EmptyEnvelopesView {
+                    onboardingManager.welcomeSeen = true
+                    showingAddEnvelope = true
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                }
                     .listRowSeparator(.hidden)
                     .listRowBackground(BrandColors.background(for: colorScheme))
-                    .listRowInsets(EdgeInsets(top: 32, leading: 24, bottom: 32, trailing: 24))
+                    .listRowInsets(EdgeInsets(top: 24, leading: 16, bottom: 24, trailing: 16))
             } else {
                 ForEach(activeEnvelopes) { envelope in
                     EnvelopeRow(envelope: envelope, colorScheme: colorScheme)
@@ -79,28 +91,7 @@ struct EnvelopeListView: View {
                 }
             }
 
-            // v2: "Start here" button for users who skip the welcome or
-            // deep-link into the app with no envelopes yet.
-            if budgetStore.envelopes.isEmpty {
-                Button {
-                    onboardingManager.welcomeSeen = false
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
-                        Text("Start here")
-                    }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(BrandColors.sage)
-                    .foregroundColor(BrandColors.cream)
-                    .cornerRadius(14)
-                }
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24))
-            } else {
+            if !activeEnvelopes.isEmpty {
                 // Add Envelope card
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -138,6 +129,8 @@ struct EnvelopeListView: View {
     }
 }
 
+// MARK: - Add Envelope Card
+
 struct AddEnvelopeCard: View {
     @Environment(\.colorScheme) private var colorScheme
     var body: some View {
@@ -147,8 +140,7 @@ struct AddEnvelopeCard: View {
                 .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
             Text("Add Envelope")
-                .font(.body)
-                .fontWeight(.medium)
+                .font(Typography.envelopeName)
                 .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
             Spacer()
@@ -166,6 +158,8 @@ struct AddEnvelopeCard: View {
     }
 }
 
+// MARK: - Envelope Row
+
 struct EnvelopeRow: View {
     @EnvironmentObject var budgetStore: BudgetStore
     let envelope: Envelope
@@ -175,37 +169,26 @@ struct EnvelopeRow: View {
         VStack(spacing: 0) {
             // Main envelope body
             HStack(spacing: 12) {
-                // Icon with shadow for depth
-                ZStack {
-                    Circle()
-                        .fill(envelope.color.opacity(0.2))
-                        .frame(width: 50, height: 50)
-                        .shadow(color: envelope.color.opacity(0.3), radius: 4, x: 0, y: 2)
-
-                    Image(systemName: envelope.iconName)
-                        .font(.system(size: 22))
-                        .foregroundColor(envelope.color)
-                }
+                // Icon
+                EnvelopeGlyph(color: Color(hex: envelope.colorHex) ?? BrandColors.sage, iconName: envelope.iconName)
+                    .frame(width: 52, height: 40)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    // Envelope name
                     Text(envelope.name)
-                        .font(.body)
-                        .fontWeight(.semibold)
+                        .font(Typography.envelopeName)
                         .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
 
-                    // Budget amount
                     HStack(spacing: 4) {
                         Text(CurrencyFormat.format(envelope.budgetedAmount))
-                            .font(.caption)
+                            .font(Typography.budgetAmount)
                             .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
 
                         if envelope.rolloverEnabled {
                             Image(systemName: "arrow.triangle.2.circlepath")
-                                .font(.caption2)
+                                .font(.system(size: 9, weight: .semibold))
                                 .foregroundColor(BrandColors.mutedText(for: colorScheme))
                         }
                     }
@@ -216,24 +199,24 @@ struct EnvelopeRow: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     if warningState == .empty {
                         Text("Empty")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(Typography.link)
                             .foregroundColor(BrandColors.empty)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
-                                RoundedRectangle(cornerRadius: 6)
+                                Capsule()
                                     .fill(BrandColors.overBudgetSoft)
                             )
                     } else {
                         Text(remainingText)
-                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .font(Typography.envelopeAmount)
                             .foregroundColor(remainingColor)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
 
                     Text(spentText)
-                        .font(.caption2)
+                        .font(Typography.caption)
                         .foregroundColor(BrandColors.mutedText(for: colorScheme))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -243,11 +226,11 @@ struct EnvelopeRow: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 16)
 
-            // Progress bar at bottom
+            // Progress bar
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(BrandColors.divider)
+                        .fill(BrandColors.dividerColor(for: colorScheme))
                         .frame(height: 6)
 
                     RoundedRectangle(cornerRadius: 3)
@@ -257,12 +240,16 @@ struct EnvelopeRow: View {
             }
             .frame(height: 6)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 8)
                 .fill(BrandColors.card(for: colorScheme))
                 .opacity(warningState == .empty ? 0.5 : 1.0)
-                .shadow(color: envelope.color.opacity(0.2), radius: 6, x: 0, y: 3)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                )
+                .shadow(color: (Color(hex: envelope.colorHex) ?? BrandColors.sage).opacity(0.10), radius: 4, x: 0, y: 2)
         )
     }
 
@@ -302,8 +289,10 @@ struct EnvelopeRow: View {
     }
 
     private var progressColor: Color {
-        if warningState == .empty { return envelope.color.opacity(0.4) }
-        return envelope.color
+        if warningState == .empty {
+            return (Color(hex: envelope.colorHex) ?? BrandColors.sage).opacity(0.4)
+        }
+        return Color(hex: envelope.colorHex) ?? BrandColors.sage
     }
 
     enum WarningState {
@@ -325,33 +314,98 @@ struct EnvelopeRow: View {
     }
 }
 
-/// Empty-state shown when the user has zero envelopes.
-/// Features the BrandMascot as a friendly nudge — replaces the generic
-/// iOS ContentUnavailableView which screamed "default Apple placeholder".
+/// Empty state — reuses mascot_peek animation (same as Onboarding 1).
+/// Per spec: the mascot is already looking curiously into an open, apparently empty envelope,
+/// which communicates "no envelopes yet" without a separate illustration.
 struct EmptyEnvelopesView: View {
     @Environment(\.colorScheme) private var colorScheme
+    var onCreateEnvelope: (() -> Void)? = nil
+
     var body: some View {
-        VStack(spacing: 16) {
-            BrandMascot(.big)
-                .frame(width: 88, height: 88)
+        VStack(spacing: 14) {
+            // mascot_peek: same animation as Onboarding 1 — curious mascot looking into empty envelope
+            FoldzMascotAnimation(asset: .peek)
+                .frame(height: 230)
 
             Text("No envelopes yet")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(Typography.formHeader)
                 .foregroundColor(BrandColors.primaryText(for: colorScheme))
 
-            Text("Stuff your first envelope to start budgeting. Think categories like Groceries, Dining, Transport.")
-                .font(.subheadline)
+            Text("Create your first envelope to start giving your money a place.")
+                .font(Typography.subtitle)
                 .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
+
+            if let onCreateEnvelope {
+                Button {
+                    onCreateEnvelope()
+                } label: {
+                    Text("Create your first envelope")
+                        .font(Typography.cta)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(BrandColors.sage)
+                        .foregroundColor(BrandColors.cream)
+                        .cornerRadius(8)
+                }
+                .padding(.top, 8)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 20)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(BrandColors.card(for: colorScheme))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                )
+        )
     }
 }
 
 #Preview("Empty state") {
-    EmptyEnvelopesView()
+    EmptyEnvelopesView {}
         .padding()
         .background(BrandColors.cream)
+}
+
+struct EnvelopeGlyph: View {
+    let color: Color
+    let iconName: String
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let flapHeight = size.height * 0.48
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(color)
+
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: flapHeight))
+                    path.addLine(to: CGPoint(x: size.width * 0.5, y: size.height * 0.72))
+                    path.addLine(to: CGPoint(x: size.width, y: flapHeight))
+                }
+                .stroke(BrandColors.cream.opacity(0.32), lineWidth: 1)
+
+                Path { path in
+                    path.move(to: .zero)
+                    path.addLine(to: CGPoint(x: size.width * 0.5, y: size.height * 0.48))
+                    path.addLine(to: CGPoint(x: size.width, y: 0))
+                }
+                .fill(color.opacity(0.78))
+
+                Image(systemName: iconName)
+                    .font(.system(size: min(size.width, size.height) * 0.34, weight: .semibold))
+                    .foregroundColor(BrandColors.cream.opacity(0.92))
+                    .offset(y: size.height * 0.08)
+            }
+            .shadow(color: color.opacity(0.18), radius: 3, y: 2)
+        }
+        .aspectRatio(1.35, contentMode: .fit)
+    }
 }

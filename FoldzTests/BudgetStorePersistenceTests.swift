@@ -77,4 +77,37 @@ final class BudgetStorePersistenceTests: XCTestCase {
         let reloaded = BudgetStore(persistence: persistence, userDefaults: defaults)
         XCTAssertFalse(reloaded.isPremium)
     }
+
+    func testAddMoneyRaisesEnvelopeBudgetAndRecordsActivity() throws {
+        let defaults = makeDefaults()
+        defaults.set(true, forKey: "foldz_has_run_before")
+        let persistence = InMemoryBudgetPersistence()
+        let store = BudgetStore(persistence: persistence, userDefaults: defaults)
+        store.createEnvelope(name: "Groceries", budgetedAmount: 120)
+        let envelope = try XCTUnwrap(store.envelopes.first)
+
+        store.addMoney(to: envelope.id, amount: 50)
+
+        XCTAssertEqual(store.envelopes.first?.budgetedAmount, 170)
+        XCTAssertEqual(store.remainingAmount(for: try XCTUnwrap(store.envelopes.first)), 170)
+        XCTAssertEqual(store.transactions.last?.type, .income)
+        XCTAssertEqual(store.transactions.last?.note, "Add money")
+    }
+
+    func testAddTransferMovesBudgetBetweenEnvelopes() throws {
+        let defaults = makeDefaults()
+        defaults.set(true, forKey: "foldz_has_run_before")
+        let persistence = InMemoryBudgetPersistence()
+        let store = BudgetStore(persistence: persistence, userDefaults: defaults)
+        store.createEnvelope(name: "Groceries", budgetedAmount: 120)
+        store.createEnvelope(name: "Eating out", budgetedAmount: 60)
+        let groceries = try XCTUnwrap(store.envelopes.first)
+        let eatingOut = try XCTUnwrap(store.envelopes.dropFirst().first)
+
+        store.addTransfer(fromEnvelopeId: groceries.id, toEnvelopeId: eatingOut.id, amount: 25)
+
+        XCTAssertEqual(store.envelopes.first?.budgetedAmount, 95)
+        XCTAssertEqual(store.envelopes.dropFirst().first?.budgetedAmount, 85)
+        XCTAssertEqual(store.transactions.suffix(2).map(\.type), [.transfer, .transfer])
+    }
 }

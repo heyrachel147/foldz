@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Screen 1 of the v2 onboarding flow.
-/// Aha in 8 seconds: type your real take-home income, see a privacy note right under the field.
+/// Screen 1 of the v2 onboarding flow (step 1 — period is chosen first).
+/// Aha: type how much you're budgeting this period, see a privacy note right under the field.
 struct IncomeInputView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.colorScheme) private var colorScheme
+    var selectedPeriod: BudgetPeriod = .monthly
     let onContinue: (Decimal) -> Void
 
     @State private var incomeText: String = ""
@@ -28,20 +29,22 @@ struct IncomeInputView: View {
             Spacer()
 
             // Mascot + Headline
-            VStack(spacing: 16) {
-                BrandMascot(.medium)
-                    .frame(width: 80, height: 80)
+            VStack(spacing: 20) {
+                FoldzMascotAnimation(asset: .peek, width: 160)
 
-                VStack(spacing: 8) {
-                    Text("Money in. Spending out.")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                VStack(spacing: 12) {
+                    Text("Know what's left before you spend.")
+                        .font(.system(size: 28, weight: .semibold, design: .serif))
                         .foregroundColor(BrandColors.primaryText(for: colorScheme))
                         .multilineTextAlignment(.center)
+                        .lineSpacing(4)
 
-                    Text("Stop being surprised.")
-                        .font(.subheadline)
+                    Text("See what's available in each envelope so you can spend with purpose.")
+                        .font(.system(size: 15, weight: .regular))
                         .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         .multilineTextAlignment(.center)
+                        .lineSpacing(6)
+                        .padding(.horizontal, 32)
                 }
             }
             .padding(.horizontal, 24)
@@ -49,7 +52,7 @@ struct IncomeInputView: View {
 
             // Income field
             VStack(alignment: .leading, spacing: 8) {
-                Text("What's your take-home income each month?")
+                Text("How much are you budgeting?")
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundColor(BrandColors.secondaryText(for: colorScheme))
@@ -83,32 +86,12 @@ struct IncomeInputView: View {
                         .strokeBorder(isFieldFocused ? BrandColors.sage.opacity(0.5) : Color.clear, lineWidth: 1.5)
                 )
 
-                Text("per month")
+                Text("per \(selectedPeriod.displayName.lowercased())")
                     .font(.caption)
                     .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                    .accessibilityAddTraits(.isStaticText)
             }
             .padding(.horizontal, 24)
-
-            // Privacy note — text matches PrivacyPolicy.md exactly.
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(BrandColors.sage)
-                    .padding(.top, 2)
-
-                Text("Your budget data stays on your device. Nothing synced, nothing uploaded.")
-                    .font(.caption)
-                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(BrandColors.sageAccent.opacity(0.10))
-            )
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
 
             Spacer()
             Spacer()
@@ -119,16 +102,16 @@ struct IncomeInputView: View {
                 onContinue(parsedIncome)
             } label: {
                 Text("Continue")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 17, weight: .medium))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(canContinue ? BrandColors.sage : BrandColors.dividerStrong)
                     .foregroundColor(BrandColors.cream)
-                    .cornerRadius(14)
+                    .cornerRadius(16)
             }
             .disabled(!canContinue)
             .padding(.horizontal, 24)
-            .padding(.bottom, 16)
+            .padding(.bottom, 34)
         }
         .background(BrandColors.background(for: colorScheme))
         .onAppear {

@@ -120,6 +120,22 @@ class BudgetStore: ObservableObject {
         }
     }
 
+    func addMoney(to envelopeId: UUID, amount: Decimal) {
+        guard amount > 0,
+              let index = envelopes.firstIndex(where: { $0.id == envelopeId }) else { return }
+
+        envelopes[index].budgetedAmount += amount
+        transactions.append(Transaction(
+            envelopeId: envelopeId,
+            amount: amount,
+            type: .income,
+            note: "Add money"
+        ))
+
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        saveData()
+    }
+
     func deleteEnvelope(_ envelope: Envelope) {
         // Soft delete - archive instead
         var archived = envelope
@@ -152,12 +168,24 @@ class BudgetStore: ObservableObject {
     }
 
     func addTransfer(fromEnvelopeId: UUID, toEnvelopeId: UUID, amount: Decimal) {
+        guard amount > 0,
+              fromEnvelopeId != toEnvelopeId,
+              let fromIndex = envelopes.firstIndex(where: { $0.id == fromEnvelopeId }),
+              let toIndex = envelopes.firstIndex(where: { $0.id == toEnvelopeId }),
+              remainingAmount(for: envelopes[fromIndex]) >= amount else { return }
+
+        envelopes[fromIndex].budgetedAmount -= amount
+        envelopes[toIndex].budgetedAmount += amount
+
+        let fromName = envelopes[fromIndex].name
+        let toName = envelopes[toIndex].name
+
         // Create two transactions for transfer
         let outflow = Transaction(
             envelopeId: fromEnvelopeId,
             amount: amount,
             type: .transfer,
-            note: "Transfer to another envelope",
+            note: "Move to \(toName)",
             transferToEnvelopeId: toEnvelopeId
         )
 
@@ -165,7 +193,7 @@ class BudgetStore: ObservableObject {
             envelopeId: toEnvelopeId,
             amount: amount,
             type: .transfer,
-            note: "Transfer from another envelope",
+            note: "Move from \(fromName)",
             transferToEnvelopeId: fromEnvelopeId
         )
 

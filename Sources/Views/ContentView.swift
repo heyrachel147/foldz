@@ -6,163 +6,387 @@ struct ContentView: View {
     @EnvironmentObject var storeManager: StoreManager
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var reviewManager = ReviewRequestManager()
+    @State private var selectedTab: FoldzMainTab = .home
+    @State private var previousTab: FoldzMainTab = .home
     @State private var showingAddIncome = false
     @State private var showingAddEnvelope = false
-    @State private var showingSettings = false
     @State private var showingIncomeList = false
+    @State private var showingMoveMoney = false
+    @State private var showingAddMenu = false
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Header with Period + Ready to Assign
-                ReadyToAssignBanner(
-                    amount: budgetStore.readyToAssign,
-                    periodDisplayName: budgetStore.selectedPeriod.displayName,
-                    isCurrentPeriod: budgetStore.isCurrentPeriod,
-                    showingAddIncome: $showingAddIncome,
-                    onPreviousPeriod: { budgetStore.selectPreviousPeriod() },
-                    onNextPeriod: { budgetStore.selectNextPeriod() },
-                    onResetPeriod: { budgetStore.selectCurrentPeriod() },
-                    colorScheme: colorScheme
+        TabView(selection: $selectedTab) {
+            NavigationStack {
+                HomeDashboardView(
+                    showingAddEnvelope: $showingAddEnvelope
                 )
+                .navigationDestination(for: Envelope.self) { envelope in
+                    EnvelopeDetailView(envelope: envelope)
+                }
+                .navigationTitle("Foldz")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    addMenuToolbar
+                }
+            }
+            .tabItem { Label("Home", systemImage: "house") }
+            .tag(FoldzMainTab.home)
 
-                // Income hint
-                if onboardingManager.shouldShowViewIncomeHint && !budgetStore.incomeRecords.isEmpty {
+            NavigationStack {
+                EnvelopeListView(showingAddEnvelope: $showingAddEnvelope)
+                    .navigationTitle("Your envelopes")
+                    .navigationBarTitleDisplayMode(.large)
+                    .toolbar {
+                        addMenuToolbar
+                    }
+            }
+            .tabItem { Label("Envelopes", systemImage: "envelope") }
+            .tag(FoldzMainTab.envelopes)
+
+            Color.clear
+                .tabItem { Label("Add", systemImage: "plus.circle.fill") }
+                .tag(FoldzMainTab.add)
+
+            NavigationStack {
+                ActivityView()
+            }
+            .tabItem { Label("Activity", systemImage: "chart.bar") }
+            .tag(FoldzMainTab.activity)
+
+            NavigationStack {
+                SettingsView(showsDoneButton: false)
+                    .environmentObject(budgetStore)
+                    .environmentObject(storeManager)
+            }
+            .tabItem { Label("Profile", systemImage: "person") }
+            .tag(FoldzMainTab.profile)
+        }
+        .tint(BrandColors.sage)
+        .onChange(of: selectedTab) { _, newValue in
+            if newValue == .add {
+                selectedTab = previousTab
+                showingAddMenu = true
+            } else {
+                previousTab = newValue
+            }
+        }
+        .confirmationDialog("Add", isPresented: $showingAddMenu, titleVisibility: .hidden) {
+            Button("Add Envelope") {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                showingAddEnvelope = true
+            }
+            Button("Add Income") {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                showingAddIncome = true
+            }
+            Button("Move Money") {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                showingMoveMoney = true
+            }
+            Button("View Income") {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if !onboardingManager.viewIncomeHintDismissed {
+                    onboardingManager.dismissViewIncomeHint()
+                }
+                showingIncomeList = true
+            }
+        }
+        .sheet(isPresented: $showingAddIncome) {
+            AddIncomeView()
+                .environmentObject(budgetStore)
+        }
+        .sheet(isPresented: $showingIncomeList) {
+            IncomeListView()
+                .environmentObject(budgetStore)
+        }
+        .sheet(isPresented: $showingAddEnvelope) {
+            AddEnvelopeView()
+                .environmentObject(budgetStore)
+        }
+        .sheet(isPresented: $showingMoveMoney) {
+            MoveMoneyView()
+                .environmentObject(budgetStore)
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { onboardingManager.shouldShowWelcome },
+            set: { _ in }
+        )) {
+            WelcomeSheet(onDismiss: {
+                onboardingManager.dismissWelcome()
+            })
+            .environmentObject(budgetStore)
+            .environmentObject(storeManager)
+        }
+        #if DEBUG
+        .sheet(isPresented: $onboardingManager.debugShowPaywall) {
+            PaywallView()
+                .environmentObject(storeManager)
+        }
+        .sheet(isPresented: $onboardingManager.debugShowSpendSheet) {
+            if let first = budgetStore.envelopes.first {
+                SpendSheet(envelope: first)
+                    .environmentObject(budgetStore)
+                    .environmentObject(onboardingManager)
+                    .environmentObject(storeManager)
+            }
+        }
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-showPaywall") || args.contains("-showSpendSheet") {
+                onboardingManager.debugShowPaywall = false
+                onboardingManager.debugShowSpendSheet = false
+            }
+            // Screenshot helper: skip welcome, jump straight to EnvelopeSetupView
+            if args.contains("-screenshotMode") {
+                onboardingManager.welcomeSeen = true
+            }
+        }
+        #endif
+        .fullScreenCover(isPresented: Binding(
+            get: { ProcessInfo.processInfo.arguments.contains("-screenshotMode") },
+            set: { _ in }
+        )) {
+            EnvelopeSetupView()
+                .environmentObject(budgetStore)
+                .environmentObject(storeManager)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var addMenuToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button { showingAddEnvelope = true } label: {
+                    Label("Add Envelope", systemImage: "folder.badge.plus")
+                }
+                Button { showingAddIncome = true } label: {
+                    Label("Add Income", systemImage: "plus.circle")
+                }
+                Button { showingMoveMoney = true } label: {
+                    Label("Move Money", systemImage: "arrow.left.arrow.right")
+                }
+                Divider()
+                Button {
+                    if !onboardingManager.viewIncomeHintDismissed {
+                        onboardingManager.dismissViewIncomeHint()
+                    }
+                    showingIncomeList = true
+                } label: {
+                    Label("View Income", systemImage: "list.bullet")
+                }
+            } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.title3)
+                    .foregroundColor(BrandColors.sage)
+            }
+        }
+    }
+}
+
+private enum FoldzMainTab: Hashable {
+    case home, envelopes, add, activity, profile
+}
+
+private struct HomeDashboardView: View {
+    @EnvironmentObject var budgetStore: BudgetStore
+    @EnvironmentObject var onboardingManager: OnboardingManager
+    @Environment(\.colorScheme) private var colorScheme
+
+    @Binding var showingAddEnvelope: Bool
+    @State private var showingInsights = false
+
+    private var activeEnvelopes: [Envelope] {
+        budgetStore.envelopes.filter { !$0.isArchived }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(greeting)
+                        .font(Typography.envelopeName)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                    Text("Here's what's left to spend.")
+                        .font(Typography.subtitle)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                }
+                .padding(.top, 8)
+
+                totalLeftCard
+
+                if onboardingManager.shouldShowViewIncomeHint && !budgetStore.incomeRecords.isEmpty && !onboardingManager.shouldShowFirstSpendDemo(
+                    hasEnvelopes: !activeEnvelopes.isEmpty,
+                    hasTransactions: !budgetStore.transactions.isEmpty
+                ) {
                     OnboardingHintCard(
                         icon: "dollarsign.circle.fill",
                         text: "Use + menu to view and edit your income",
                         tintColor: BrandColors.sage,
                         onDismiss: { onboardingManager.dismissViewIncomeHint() }
                     )
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
                 }
 
-                // v2: first-spend demo overlay
-                if onboardingManager.shouldShowFirstSpendDemo(
-                    hasEnvelopes: !budgetStore.envelopes.isEmpty,
-                    hasTransactions: !budgetStore.transactions.isEmpty
-                ), let firstEnvelope = budgetStore.envelopes.first(where: { !$0.isArchived }) {
-                    FirstSpendDemoOverlay(envelopeName: firstEnvelope.name) {
-                        onboardingManager.dismissTapHint()
-                        onboardingManager.markFirstSpendDemoCompleted()
+                if activeEnvelopes.isEmpty {
+                    EmptyEnvelopesView {
+                        onboardingManager.welcomeSeen = true
+                        showingAddEnvelope = true
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 6)
+                } else {
+                    envelopeSummary
                 }
-
-                // Envelope List
-                EnvelopeListView(showingAddEnvelope: $showingAddEnvelope)
-
             }
-            .navigationTitle("Foldz")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .font(.body)
-                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .background(BrandColors.background(for: colorScheme))
+        .navigationDestination(isPresented: $showingInsights) {
+            InsightsView()
+        }
+    }
+
+    private var totalLeftCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Total left to spend")
+                .font(Typography.caption)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+
+            Text(CurrencyFormat.format(totalLeftToSpend))
+                .font(Typography.heroNumber)
+                .foregroundColor(BrandColors.sage)
+                .contentTransition(.numericText())
+
+            HStack {
+                Text("across \(activeEnvelopes.count) envelope\(activeEnvelopes.count == 1 ? "" : "s")")
+                    .font(Typography.caption)
+                    .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+
+                Spacer()
+
+                Button {
+                    showingInsights = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("View summary")
+                        Image(systemName: "arrow.right")
                     }
+                    .font(Typography.link)
+                    .foregroundColor(BrandColors.sage)
                 }
+                .buttonStyle(.plain)
+            }
 
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            showingAddEnvelope = true
-                        } label: {
-                            Label("Add Envelope", systemImage: "folder.badge.plus")
-                        }
+            if budgetStore.readyToAssign != 0 {
+                Divider()
+                    .background(BrandColors.dividerColor(for: colorScheme))
 
-                        Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            showingAddIncome = true
-                        } label: {
-                            Label("Add Income", systemImage: "plus.circle")
-                        }
-
-                        Divider()
-
-                        Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            if !onboardingManager.viewIncomeHintDismissed {
-                                onboardingManager.dismissViewIncomeHint()
-                            }
-                            showingIncomeList = true
-                        } label: {
-                            Label("View Income", systemImage: "list.bullet")
-                        }
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            .foregroundColor(BrandColors.sage)
-                    }
+                HStack {
+                    Text(budgetStore.readyToAssign > 0 ? "Ready to assign" : "Over-assigned")
+                        .font(Typography.caption)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                    Spacer()
+                    Text(CurrencyFormat.format(budgetStore.readyToAssign))
+                        .font(Typography.envelopeAmount)
+                        .foregroundColor(budgetStore.readyToAssign > 0 ? BrandColors.safe : BrandColors.overBudget)
                 }
-            }
-            .sheet(isPresented: $showingAddIncome) {
-                AddIncomeView()
-                    .environmentObject(budgetStore)
-            }
-            .sheet(isPresented: $showingIncomeList) {
-                IncomeListView()
-                    .environmentObject(budgetStore)
-            }
-            .sheet(isPresented: $showingAddEnvelope) {
-                AddEnvelopeView()
-                    .environmentObject(budgetStore)
-            }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView()
-                    .environmentObject(budgetStore)
-                    .environmentObject(storeManager)
-            }
-            .sheet(isPresented: Binding(
-                get: { onboardingManager.shouldShowWelcome },
-                set: { _ in }
-            )) {
-                WelcomeSheet(onDismiss: {
-                    onboardingManager.dismissWelcome()
-                })
-                .environmentObject(budgetStore)
-                .environmentObject(storeManager)
-            }
-            #if DEBUG
-            .sheet(isPresented: $onboardingManager.debugShowPaywall) {
-                PaywallView()
-                    .environmentObject(storeManager)
-            }
-            .sheet(isPresented: $onboardingManager.debugShowSpendSheet) {
-                if let first = budgetStore.envelopes.first {
-                    SpendSheet(envelope: first)
-                        .environmentObject(budgetStore)
-                        .environmentObject(onboardingManager)
-                        .environmentObject(storeManager)
-                }
-            }
-            .onAppear {
-                let args = ProcessInfo.processInfo.arguments
-                if args.contains("-showPaywall") || args.contains("-showSpendSheet") {
-                    onboardingManager.debugShowPaywall = false
-                    onboardingManager.debugShowSpendSheet = false
-                }
-                // Screenshot helper: skip welcome, jump straight to EnvelopeSetupView
-                if args.contains("-screenshotMode") {
-                    onboardingManager.welcomeSeen = true
-                }
-            }
-            #endif
-            .fullScreenCover(isPresented: Binding(
-                get: { ProcessInfo.processInfo.arguments.contains("-screenshotMode") },
-                set: { _ in }
-            )) {
-                EnvelopeSetupView()
-                    .environmentObject(budgetStore)
-                    .environmentObject(storeManager)
             }
         }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(BrandColors.card(for: colorScheme))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                )
+        )
+    }
+
+    private var envelopeSummary: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Your envelopes")
+                    .font(Typography.label)
+                    .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                Spacer()
+                Button("Edit") {
+                    showingAddEnvelope = true
+                }
+                .font(Typography.link)
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+            }
+
+            VStack(spacing: 8) {
+                ForEach(activeEnvelopes.prefix(6)) { envelope in
+                    NavigationLink(value: envelope) {
+                        DashboardEnvelopeRow(envelope: envelope)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if onboardingManager.shouldShowFirstSpendDemo(
+                hasEnvelopes: !activeEnvelopes.isEmpty,
+                hasTransactions: !budgetStore.transactions.isEmpty
+            ), let firstEnvelope = activeEnvelopes.first {
+                FirstSpendDemoOverlay(envelopeName: firstEnvelope.name) {
+                    onboardingManager.dismissTapHint()
+                    onboardingManager.markFirstSpendDemoCompleted()
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    private var totalLeftToSpend: Decimal {
+        budgetStore.totalRemaining > 0 ? budgetStore.totalRemaining : 0
+    }
+
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        switch hour {
+        case 5..<12: return "Good morning, Mia"
+        case 12..<17: return "Good afternoon, Mia"
+        default: return "Good evening, Mia"
+        }
+    }
+}
+
+private struct DashboardEnvelopeRow: View {
+    @EnvironmentObject var budgetStore: BudgetStore
+    @Environment(\.colorScheme) private var colorScheme
+    let envelope: Envelope
+
+    var body: some View {
+        HStack(spacing: 12) {
+            EnvelopeGlyph(color: Color(hex: envelope.colorHex) ?? BrandColors.sage, iconName: envelope.iconName)
+                .frame(width: 34, height: 26)
+
+            Text(envelope.name)
+                .font(Typography.link)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                .lineLimit(1)
+
+            Spacer()
+
+            Text(CurrencyFormat.format(budgetStore.remainingAmount(for: envelope)))
+                .font(Typography.link)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(BrandColors.card(for: colorScheme))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                )
+        )
     }
 }
 
