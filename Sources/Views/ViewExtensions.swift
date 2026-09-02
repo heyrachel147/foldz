@@ -25,8 +25,8 @@ enum CurrencyFormat {
 
     private static func formatter(hideFractionDigits: Bool) -> NumberFormatter {
         let locale = Locale.autoupdatingCurrent
-        let overrideCode = AppSettings.currencyCodeOverride
-        let key = "\(locale.identifier)|\(overrideCode ?? "none")|\(hideFractionDigits)"
+        let currencyCode = AppSettings.currencyCode
+        let key = "\(locale.identifier)|\(currencyCode)|\(hideFractionDigits)"
 
         formatterLock.lock()
         defer { formatterLock.unlock() }
@@ -38,9 +38,7 @@ enum CurrencyFormat {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.locale = locale
-        if let overrideCode {
-            formatter.currencyCode = overrideCode
-        }
+        formatter.currencyCode = currencyCode
         if hideFractionDigits {
             formatter.minimumFractionDigits = 0
             formatter.maximumFractionDigits = 0

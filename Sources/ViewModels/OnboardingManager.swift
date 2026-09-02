@@ -25,11 +25,19 @@ class OnboardingManager: ObservableObject {
         welcomeSeen && hasEnvelopes && !hasTransactions && !didCompleteFirstSpendDemo
     }
 
-    var activeListHint: ListHint? {
+    /// Active list hint, suppressed while the first-spend demo is showing
+    /// so only one coaching message appears at a time.
+    func activeListHint(hasEnvelopes: Bool, hasTransactions: Bool) -> ListHint? {
+        // Suppress all hints while first-spend demo is active
+        if shouldShowFirstSpendDemo(hasEnvelopes: hasEnvelopes, hasTransactions: hasTransactions) {
+            return nil
+        }
         if !tapHintDismissed { return .tapToSpend }
         if !swipeHintDismissed { return .swipeForMore }
         return nil
     }
+
+    var activeListHint: ListHint?
 
     var shouldShowSpendSheetHint: Bool { !spendSheetHintDismissed }
     var shouldShowEditTransactionHint: Bool { !editTransactionHintDismissed }

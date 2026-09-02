@@ -3,97 +3,107 @@
 //  Foldz
 //
 //  Brand typography tokens — single source of truth for the redesigned UI.
-//  Replaces ad-hoc `.font(.system(size: X, weight: Y))` calls in views.
+//  Uses Merriweather (serif) for headlines and Inter (sans-serif) for body.
+//  Fonts registered in Info.plist under UIAppFonts.
 //
-//  Brand-bible spec: Avenir, lowercase headlines, brand-verb copy.
-//  SwiftUI note: iOS renders `.system` with `.default` design as SF Pro, which
-//  is metrically compatible with Avenir Next. If you want literal Avenir,
-//  load the font via `Font.custom("AvenirNext-Medium", size: 16)` — but the
-//  weight ladder is more reliable through `.system()`.
-//
-//  v1.0 — 2026-07-30
+//  v2.0 — 2026-08-31 — Merriweather + Inter, matching contact-sheet spec
 //
 
 import SwiftUI
 
+// MARK: - Font Helpers
+
+/// Loads a bundled font by exact name. Prefer Typography constants over this directly.
+func brandFont(_ name: String, size: CGFloat) -> Font {
+    Font.custom(name, size: size)
+}
+
+// MARK: - Brand Font Names
+
+enum BrandFonts {
+    // Serif — headlines, emphasis
+    static let merriweatherRegular = "Merriweather-Regular"
+    static let merriweatherSemiBold = "Merriweather-SemiBold"
+
+    // Sans-serif — body, UI
+    static let interRegular = "Inter-Regular"
+    static let interMedium = "Inter-Medium"
+    static let interSemiBold = "Inter-SemiBold"
+}
+
+// MARK: - Typography
+
 enum Typography {
 
-    // MARK: - Display (welcome screen, "stuffed!" celebration)
+    // MARK: - Display (hero moments)
 
-    /// 34pt heavy — the headline number on the envelope grid
-    /// (e.g., "$4,040" ready-to-assign amount).
-    static let heroNumber: Font = .system(size: 34, weight: .heavy, design: .default)
+    /// 34pt Merriweather Bold — "$4,040" ready-to-assign hero number.
+    static let heroNumber: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 34)
 
-    /// 28pt bold — the welcome screen tagline ("give every dollar a job").
-    static let welcomeHeadline: Font = .system(size: 28, weight: .bold, design: .default)
+    /// 36pt Merriweather SemiBold — onboarding headline.
+    static let welcomeHeadline: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 36)
 
-    /// 26pt bold — the "you're set" celebration headline.
-    static let celebrationHeadline: Font = .system(size: 26, weight: .bold, design: .default)
+    /// 26pt Merriweather Bold — "you're all set!" celebration headline.
+    static let celebrationHeadline: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 26)
 
-    /// 24pt bold — the "stuffed!" moment headline.
-    static let stuffedHeadline: Font = .system(size: 24, weight: .bold, design: .default)
+    /// 24pt Merriweather Bold — "stuffed!" moment headline.
+    static let stuffedHeadline: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 24)
 
-    /// 22pt semibold — the "new envelope" form header.
-    static let formHeader: Font = .system(size: 22, weight: .semibold, design: .default)
+    /// 22pt Merriweather SemiBold — "new envelope" form header, screen titles.
+    static let formHeader: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 22)
 
-    // MARK: - Title (envelope rows, sheet titles)
+    // MARK: - Title
 
-    /// 20pt bold — the "first envelope" header in onboarding.
-    static let titleBold: Font = .system(size: 20, weight: .bold, design: .default)
+    /// 20pt Merriweather Bold — "Your envelopes", "Activity", "Insights" screen titles.
+    static let title: Font = brandFont(BrandFonts.merriweatherSemiBold, size: 20)
 
-    /// 17pt bold — the toolbar title ("foldz", "new envelope").
-    static let toolbarTitle: Font = .system(size: 17, weight: .bold, design: .default)
-
-    /// 17pt heavy — the envelope remaining-amount text (e.g., "$61.20").
-    static let envelopeAmount: Font = .system(size: 17, weight: .heavy, design: .default)
+    /// 17pt Inter SemiBold — envelope remaining-amount (e.g., "$61.20").
+    static let envelopeAmount: Font = brandFont(BrandFonts.interSemiBold, size: 17)
 
     // MARK: - Body
 
-    /// 16pt semibold — envelope name ("groceries", "transport"), form labels.
-    static let envelopeName: Font = .system(size: 16, weight: .semibold, design: .default)
+    /// 16pt Inter SemiBold — envelope name ("groceries", "transport").
+    static let envelopeName: Font = brandFont(BrandFonts.interSemiBold, size: 16)
 
-    /// 16pt medium — primary body text, list row titles.
-    static let body: Font = .system(size: 16, weight: .medium, design: .default)
+    /// 16pt Inter Medium — primary body text, list row titles.
+    static let body: Font = brandFont(BrandFonts.interMedium, size: 16)
 
-    /// 15pt semibold — CTA button text ("stuff a new envelope", "get started").
-    static let cta: Font = .system(size: 15, weight: .semibold, design: .default)
+    /// 15pt Inter SemiBold — CTA button text ("stuff a new envelope", "get started").
+    static let cta: Font = brandFont(BrandFonts.interSemiBold, size: 15)
 
-    /// 15pt medium — toolbar buttons ("cancel", "save").
-    static let toolbarButton: Font = .system(size: 15, weight: .medium, design: .default)
+    /// 15pt Inter Medium — toolbar buttons ("cancel", "save").
+    static let toolbarButton: Font = brandFont(BrandFonts.interMedium, size: 15)
 
-    /// 14px medium — secondary body, button alternatives ("i already have an account").
-    static let bodyMedium: Font = .system(size: 14, weight: .medium, design: .default)
+    /// 14pt Inter Medium — secondary body, button alternatives.
+    static let bodyMedium: Font = brandFont(BrandFonts.interMedium, size: 14)
 
-    /// 13pt semibold — the "add income" link, period nav label.
-    static let link: Font = .system(size: 13, weight: .semibold, design: .default)
+    /// 13pt Inter SemiBold — "add income" link, period nav label.
+    static let link: Font = brandFont(BrandFonts.interSemiBold, size: 13)
 
-    /// 13pt regular — onboarding subtitle ("know exactly what's spendable, always").
-    static let subtitle: Font = .system(size: 13, weight: .regular, design: .default)
+    /// 15pt Inter Regular — onboarding subtitle, helper text.
+    static let subtitle: Font = brandFont(BrandFonts.interRegular, size: 15)
 
     // MARK: - Caption
 
-    /// 13px semibold — envelope budgeted amount ("$200").
-    static let budgetAmount: Font = .system(size: 13, weight: .semibold, design: .default)
+    /// 13pt Inter SemiBold — envelope budgeted amount ("$200").
+    static let budgetAmount: Font = brandFont(BrandFonts.interSemiBold, size: 13)
 
-    /// 11pt semibold — all caps headers ("ready to assign", "color", "icon").
-    /// Used with `textCase(.uppercase)` modifier on the parent Text.
-    static let label: Font = .system(size: 11, weight: .semibold, design: .default)
+    /// 11pt Inter SemiBold — all-caps labels ("READY TO ASSIGN", "COLOR", "ICON").
+    static let label: Font = brandFont(BrandFonts.interSemiBold, size: 11)
 
-    /// 11pt regular — fine print, helper text, hint copy.
-    static let caption: Font = .system(size: 11, weight: .regular, design: .default)
+    /// 11pt Inter Regular — fine print, helper text, hint copy.
+    static let caption: Font = brandFont(BrandFonts.interRegular, size: 11)
 
-    // MARK: - Step number (onboarding "01 / 02 / 03")
+    // MARK: - Step number (onboarding)
 
-    /// 13pt bold — the numbered step indicator in the "three steps" onboarding.
-    static let stepNumber: Font = .system(size: 13, weight: .bold, design: .default)
+    /// 13pt Inter Bold — the numbered step indicator in onboarding.
+    static let stepNumber: Font = brandFont(BrandFonts.interSemiBold, size: 13)
 
     // MARK: - Convenience modifiers
 
-    /// Lowercase text transform — applies to all brand-bible headlines.
-    /// Use as `.textCase(.lowercase)` in Text or `.textCase(.lowercase)` on modifiers.
+    /// Lowercase text transform — applies to brand-bible headlines.
     static let lowercaseCase: Text.Case = .lowercase
 
-    /// The "brand" weight ladder: 400, 500, 600, 700. Avoid anything below 400
-    /// (too thin on iOS) or above 800 (looks heavy under Avenir).
-    static let brandWeights: Font.Weight = .semibold
+    /// Uppercase text transform — applies to label-style headings.
+    static let uppercaseCase: Text.Case = .uppercase
 }

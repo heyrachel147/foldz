@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BreakEnvelopeSheet: View {
     @EnvironmentObject var budgetStore: BudgetStore
-    @EnvironmentObject var storeManager: StoreManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -14,7 +13,6 @@ struct BreakEnvelopeSheet: View {
     let onTransfer: (UUID) -> Void
 
     @State private var showingTransferSelector = false
-    @State private var showingPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -25,8 +23,8 @@ struct BreakEnvelopeSheet: View {
                     .foregroundColor(.orange)
                     .padding(.top, 32)
 
-                // Title (neutral, non-judgmental)
-                Text("Break Envelope?")
+                // Title — neutral, factual
+                Text("Not enough in \(envelope.name)?")
                     .font(.title2)
                     .fontWeight(.bold)
 
@@ -95,19 +93,6 @@ struct BreakEnvelopeSheet: View {
                 }
                 .padding(.horizontal)
 
-                // Subtle premium hint for free users
-                if !budgetStore.isPremium {
-                    Button {
-                        showingPaywall = true
-                    } label: {
-                        Text("Premium gives you more control over budgeting periods.")
-                            .font(.caption)
-                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
-                    }
-                }
-
                 Spacer().frame(height: 32)
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -130,10 +115,6 @@ struct BreakEnvelopeSheet: View {
                 }
             )
             .environmentObject(budgetStore)
-        }
-        .sheet(isPresented: $showingPaywall) {
-            PaywallView()
-                .environmentObject(storeManager)
         }
     }
 

@@ -93,12 +93,11 @@ struct OnboardingCarouselView: View {
 
                 // ── Main content: VStack handles spacing, no overlap ──
                 VStack(spacing: 0) {
-                    Spacer()
-
-                    // ── Mascot: ~28% from top, centered ──
+                    // ── Mascot: upper-anchored like the contact sheet, centered ──
                     FoldzMascotAnimation(asset: asset(for: pages[currentPage].scene))
                         .id(currentPage)
-                        .frame(width: min(screenW - 48, 330))
+                        .frame(width: min(screenW - 64, 300))
+                        .padding(.top, geometry.safeAreaInsets.top + 16)
 
                     // ── Headline: Merriweather SemiBold, fixed-height box locks baseline across all frames ──
                     Text(pages[currentPage].headline)
@@ -107,8 +106,8 @@ struct OnboardingCarouselView: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
                         .lineSpacing(4)
-                        .frame(maxWidth: screenW - 56, minHeight: 76, alignment: .center)
-                        .padding(.top, 26)
+                        .frame(maxWidth: screenW - 56, minHeight: 96, alignment: .center)
+                        .padding(.top, 22)
 
                     // ── Subtext: Inter Regular, no background, no line box ──
                     Text(pages[currentPage].subtext)
@@ -131,6 +130,8 @@ struct OnboardingCarouselView: View {
                     }
                     .padding(.bottom, 24)
 
+                    Spacer(minLength: 16)
+
                     // ── Button: fixed 56pt height, anchored above home indicator ──
                     let buttonHeight: CGFloat = 56
                     Button {
@@ -143,7 +144,7 @@ struct OnboardingCarouselView: View {
                         }
                     } label: {
                         Text(pages[currentPage].isLastPage ? "Let's go" : "Next")
-                            .font(Typography.toolbarButton)
+                            .font(AppFont.button(17))
                             .foregroundColor(.white)
                             .frame(width: screenW - 64, height: buttonHeight)
                             .background(pages[currentPage].isLastPage
@@ -152,9 +153,6 @@ struct OnboardingCarouselView: View {
                             .cornerRadius(16)
                     }
                     .padding(.bottom, max(safeBottom, 34))
-
-                    Spacer()
-                        .frame(height: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

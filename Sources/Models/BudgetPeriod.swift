@@ -9,7 +9,7 @@ enum BudgetPeriod: String, CaseIterable, Codable {
     var displayName: String {
         switch self {
         case .weekly: return "Weekly"
-        case .biweekly: return "Bi-weekly"
+        case .biweekly: return "Every 2 weeks"
         case .monthly: return "Monthly"
         }
     }

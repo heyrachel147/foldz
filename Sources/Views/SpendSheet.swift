@@ -25,7 +25,7 @@ struct SpendSheet: View {
                         Image(systemName: "lightbulb.fill")
                             .font(.system(size: 14))
                             .foregroundColor(.yellow)
-                        Text("Tap amounts to build your total")
+                        Text("Quick add: tap amounts to add them together.")
                             .font(.caption)
                             .foregroundColor(BrandColors.secondaryText(for: colorScheme))
                         Spacer()
@@ -122,7 +122,7 @@ struct SpendSheet: View {
                     Button(action: handleSpend) {
                         HStack {
                             Image(systemName: willBreak ? "exclamationmark.triangle" : "checkmark.circle")
-                            Text(willBreak ? "Break Envelope" : "Spend \(CurrencyFormat.format(amount))")
+                            Text(willBreak ? "Review spend" : "Spend \(CurrencyFormat.format(amount))")
                         }
                         .font(.system(size: 18, weight: .semibold))
                         .frame(maxWidth: .infinity)
@@ -163,7 +163,11 @@ struct SpendSheet: View {
             Text("Enter the exact spend amount")
         }
         .overlay {
-            SuccessOverlay(message: "Payment Confirmed!", isShowing: $showingSuccess)
+            SpendSuccessOverlay(
+                envelopeName: envelope.name,
+                newRemaining: remaining - amount,
+                isShowing: $showingSuccess
+            )
         }
         .sheet(isPresented: $showingBreakEnvelope) {
             BreakEnvelopeSheet(
@@ -182,7 +186,6 @@ struct SpendSheet: View {
                 }
             )
             .environmentObject(budgetStore)
-            .environmentObject(storeManager)
         }
     }
 

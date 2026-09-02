@@ -4,6 +4,7 @@ struct AddIncomeView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    var onSaved: () -> Void = {}
 
     @State private var amount: String = ""
     @State private var note: String = ""
@@ -129,6 +130,7 @@ struct AddIncomeView: View {
             recurrenceFrequency: isRecurring ? recurrenceFrequency : nil,
             recurrenceDay: day
         )
+        onSaved()
         dismiss()
     }
 }

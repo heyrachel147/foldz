@@ -33,7 +33,7 @@ enum BrandColors {
 
     /// Primary background — the cream that fills the entire app canvas.
     /// Use this as the base layer behind envelope cards, modals, and onboarding.
-    static let cream       = Color(brandHex: "#F7F2E4")
+    static let cream       = Color(brandHex: "#F3F0E6")
 
     /// Page chrome — slightly darker than `cream`, used behind the iOS device
     /// frame in mocks. In production this is the visual break between the app
@@ -44,31 +44,31 @@ enum BrandColors {
 
     /// Primary text — the deep sage used for headlines, body, and numbers.
     /// Replaces the system `.primary` in the redesigned views.
-    static let sageDeep    = Color(brandHex: "#1F3D2E")
+    static let sageDeep    = Color(brandHex: "#1E4D3A")
 
     /// Secondary text — headlines that sit at 50% opacity of sage.
     /// Replaces `.secondary` in the redesigned views.
-    static let sageMid     = Color(brandHex: "#1F3D2E").opacity(0.55)
+    static let sageMid     = Color(brandHex: "#1E4D3A").opacity(0.55)
 
     /// Tertiary text — fine print, placeholders, hint copy.
-    static let sageMuted   = Color(brandHex: "#1F3D2E").opacity(0.35)
+    static let sageMuted   = Color(brandHex: "#1E4D3A").opacity(0.35)
 
     /// Quaternary text — disabled states, deactivated actions.
-    static let sageFaint   = Color(brandHex: "#1F3D2E").opacity(0.20)
+    static let sageFaint   = Color(brandHex: "#1E4D3A").opacity(0.20)
 
     // MARK: - Accents
 
     /// Brand-sage — primary action color (CTAs, "stuff a new envelope", toggle).
     /// Aligned with the brand bible's `#2F5D45`.
-    static let sage        = Color(brandHex: "#2F5D45")
+    static let sage        = Color(brandHex: "#1E4D3A")
 
     /// Brand-sage accent — the lighter sage used for progress bars and soft fills.
     /// Aligned with the brand bible's `#4A8C6F`.
-    static let sageAccent  = Color(brandHex: "#4A8C6F")
+    static let sageAccent  = Color(brandHex: "#6FA283")
 
     /// Mascot face — the milky-cream that fills the coin's face, eyes, and shine.
     /// Same as `cream` but pulled out for semantic clarity in the mascot code.
-    static let mascotFace  = Color(brandHex: "#F7F2E4")
+    static let mascotFace  = Color(brandHex: "#F3F0E6")
 
     /// Mascot edge — the darker rim that gives the coin dimensionality.
     static let mascotEdge  = Color(brandHex: "#3E7A5E")

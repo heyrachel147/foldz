@@ -46,6 +46,72 @@ struct SuccessCheckmarkView: View {
     }
 }
 
+/// Full success overlay shown after recording a spend.
+/// The primary message is the remaining balance — the actual output of the action.
+struct SpendSuccessOverlay: View {
+    let envelopeName: String
+    let newRemaining: Decimal
+    @Binding var isShowing: Bool
+
+    @State private var opacity: Double = 0
+    @State private var scale: CGFloat = 0.8
+
+    var body: some View {
+        if isShowing {
+            ZStack {
+                // Semi-transparent background
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+
+                VStack(spacing: 12) {
+                    // Remaining balance — the hero message
+                    Text("\(CurrencyFormat.format(newRemaining)) left in \(envelopeName)")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundColor(remainingColor)
+                        .multilineTextAlignment(.center)
+                        .contentTransition(.numericText())
+
+                    Text("Spend recorded")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .padding(32)
+                .background(
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(Color(.systemBackground))
+                        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
+                )
+                .scaleEffect(scale)
+                .opacity(opacity)
+            }
+            .onAppear {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                    opacity = 1.0
+                    scale = 1.0
+                }
+
+                // Auto-dismiss after delay
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        opacity = 0
+                        scale = 0.8
+                    }
+
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        isShowing = false
+                    }
+                }
+            }
+        }
+    }
+
+    private var remainingColor: Color {
+        if newRemaining <= 0 { return .red }
+        if newRemaining < 20 { return .orange }
+        return .green
+    }
+}
+
 /// Full success overlay that can be shown over content
 struct SuccessOverlay: View {
     let message: String
@@ -105,4 +171,12 @@ struct SuccessOverlay: View {
 
 #Preview("Overlay") {
     SuccessOverlay(message: "Payment Confirmed!", isShowing: .constant(true))
+}
+
+#Preview("Spend success") {
+    SpendSuccessOverlay(
+        envelopeName: "Groceries",
+        newRemaining: 168,
+        isShowing: .constant(true)
+    )
 }

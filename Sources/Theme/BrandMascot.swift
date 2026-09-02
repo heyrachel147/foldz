@@ -55,6 +55,10 @@ struct BrandMascot: View {
         }
     }
 
+    /// Subtle idle-bob offset — the mascot gently floats up/down when not blinking.
+    @State private var bobOffset: CGFloat = 0
+    @State private var bobTask: Task<Void, Never>?
+
     /// Whether to render the "rich" detail pixels (eyebrows, blush, mouth).
     /// Small / icon sizes skip these for clarity.
     private var rendersRichDetail: Bool {
@@ -103,12 +107,13 @@ struct BrandMascot: View {
             }
 
             // 5. Eyebrows (only at rich-detail sizes).
+            // Neutral/curious expression: horizontal brows, slightly raised.
             if rendersRichDetail {
                 let eyebrowThickness: CGFloat = max(2, 4 * scale)
                 let eyebrowColor = BrandColors.sageDeep.opacity(0.85)
                 let leftBrow = Path { p in
-                    p.move(to: CGPoint(x: 45 * scale, y: 58 * scale))
-                    p.addLine(to: CGPoint(x: 61 * scale, y: 62 * scale))
+                    p.move(to: CGPoint(x: 44 * scale, y: 56 * scale))
+                    p.addLine(to: CGPoint(x: 62 * scale, y: 56 * scale))
                 }
                 context.stroke(leftBrow,
                                with: .color(eyebrowColor),
@@ -116,8 +121,8 @@ struct BrandMascot: View {
                                                    lineCap: .round))
 
                 let rightBrow = Path { p in
-                    p.move(to: CGPoint(x: 78 * scale, y: 58 * scale))
-                    p.addLine(to: CGPoint(x: 94 * scale, y: 62 * scale))
+                    p.move(to: CGPoint(x: 78 * scale, y: 56 * scale))
+                    p.addLine(to: CGPoint(x: 96 * scale, y: 56 * scale))
                 }
                 context.stroke(rightBrow,
                                with: .color(eyebrowColor),
@@ -178,15 +183,37 @@ struct BrandMascot: View {
                                                lineCap: .round))
         }
         .frame(width: coinSize, height: coinSize)
-        .opacity(shouldBlink ? 0.3 : 1.0)
+        .offset(y: bobOffset)
         .accessibilityLabel("Foldz mascot")
         .onAppear {
+            startBobTimer()
             if animateBlink {
                 startBlinkTimer()
             }
         }
         .onDisappear {
             blinkTask?.cancel()
+            bobTask?.cancel()
+        }
+    }
+
+    // MARK: - Idle bob animation
+
+    private func startBobTimer() {
+        bobTask?.cancel()
+        bobTask = Task { @MainActor in
+            while !Task.isCancelled {
+                // Float up
+                withAnimation(.easeInOut(duration: 1.8)) {
+                    bobOffset = -3
+                }
+                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                // Float down
+                withAnimation(.easeInOut(duration: 1.8)) {
+                    bobOffset = 3
+                }
+                try? await Task.sleep(nanoseconds: 1_800_000_000)
+            }
         }
     }
 

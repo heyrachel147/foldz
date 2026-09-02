@@ -12,7 +12,7 @@ struct PaywallView: View {
         var headline: String {
             switch self {
             case .generic:    return "Foldz Premium"
-            case .period:     return "Get paid every 2 weeks?"
+            case .period:     return "Budget on your own rhythm"
             case .weekStart:  return "Start weeks your way"
             case .export:     return "Your data, your way"
             }
@@ -67,6 +67,15 @@ struct PaywallView: View {
         }
     }
 
+    private var isLifetimeSelected: Bool {
+        selectedProduct?.id == SubscriptionProduct.lifetime.rawValue
+    }
+
+    private var isSubscriptionSelected: Bool {
+        guard let id = selectedProduct?.id else { return false }
+        return id == SubscriptionProduct.yearly.rawValue || id == SubscriptionProduct.monthly.rawValue
+    }
+
     private var yearlyMonthlyEquivalentText: String? {
         guard let yearly = storeManager.yearlyProduct else { return nil }
 
@@ -90,14 +99,7 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    ZStack {
-                        Circle()
-                            .fill(BrandColors.sageAccent.opacity(0.18))
-                            .frame(width: 80, height: 80)
-
-                        BrandMascot(.medium)
-                            .frame(width: 70, height: 70)
-                    }
+                    FoldzMascotAnimation(asset: .ready, width: 180, play: false)
                     .padding(.top, 32)
                     .padding(.bottom, 20)
 
@@ -248,10 +250,17 @@ struct PaywallView: View {
                         }
                         .disabled(selectedProduct == nil || storeManager.purchaseInProgress)
 
-                        Text("Cancel anytime in your Apple ID settings.")
-                            .font(.caption2)
-                            .foregroundColor(BrandColors.sageMid)
-                            .multilineTextAlignment(.center)
+                        if isLifetimeSelected {
+                            Text("One-time purchase. No subscription.")
+                                .font(.caption2)
+                                .foregroundColor(BrandColors.sageMid)
+                                .multilineTextAlignment(.center)
+                        } else {
+                            Text("Cancel anytime in your Apple ID settings.")
+                                .font(.caption2)
+                                .foregroundColor(BrandColors.sageMid)
+                                .multilineTextAlignment(.center)
+                        }
 
                         Button {
                             dismiss()
@@ -311,11 +320,13 @@ struct PaywallView: View {
                             .multilineTextAlignment(.center)
                             .padding(.top, 2)
 
-                        Text("Subscriptions auto-renew unless canceled at least 24 hours before the end of the current period.")
-                            .font(.caption2)
-                            .foregroundColor(BrandColors.sageMid)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 4)
+                        if !isLifetimeSelected {
+                            Text("Subscriptions auto-renew unless canceled at least 24 hours before the end of the current period.")
+                                .font(.caption2)
+                                .foregroundColor(BrandColors.sageMid)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, 4)
+                        }
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 24)
