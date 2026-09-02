@@ -45,6 +45,12 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundlePackageType: APPL
         CFBundleExecutable: $(EXECUTABLE_NAME)
+        UIAppFonts:
+          - Inter-Regular.ttf
+          - Inter-Medium.ttf
+          - Inter-SemiBold.ttf
+          - Merriweather-Regular.ttf
+          - Merriweather-SemiBold.ttf
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:

@@ -87,18 +87,18 @@ struct EnvelopeSetupView: View {
         VStack(spacing: 0) {
             // ── Mascot + headline (Step 2 of onboarding story) ─────────────────
             VStack(spacing: 20) {
-                FoldzMascotAnimation(asset: .assign, width: 160)
+                FoldzMascotAnimation(asset: .assign, width: 300)
 
                 VStack(spacing: 12) {
                     Text("Give your money somewhere to belong.")
-                        .font(.system(size: 28, weight: .semibold, design: .serif))
-                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        .font(Typography.welcomeHeadline)
+                        .foregroundColor(BrandColors.sageDeep)
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)
 
                     Text("Put every dollar in its place so your plan is easy to follow.")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                        .font(Typography.subtitle)
+                        .foregroundColor(BrandColors.sageMid)
                         .multilineTextAlignment(.center)
                         .lineSpacing(6)
                         .padding(.horizontal, 32)
@@ -118,7 +118,7 @@ struct EnvelopeSetupView: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(BrandColors.background(for: colorScheme))
+                    .fill(BrandColors.card(for: .light))
             )
             .padding(.horizontal, 16)
             .onAppear {
@@ -210,6 +210,7 @@ struct EnvelopeSetupView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 34)
         }
+        .background(BrandColors.cream)
         .sheet(item: $editingDraft) { draft in
             EditDraftEnvelopeSheet(
                 draft: draft,

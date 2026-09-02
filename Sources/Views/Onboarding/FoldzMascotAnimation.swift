@@ -21,7 +21,6 @@
 
 import SwiftUI
 import AVFoundation
-import AVKit
 import UIKit
 
 // MARK: - Semantic Asset ID
@@ -40,27 +39,45 @@ enum FoldzMascotAsset: String, CaseIterable {
 
 // MARK: - Video Player (AVPlayerViewController)
 
-struct FoldzMascotVideoPlayer: UIViewControllerRepresentable {
+struct FoldzMascotVideoPlayer: UIViewRepresentable {
     let asset: FoldzMascotAsset
     let onPlaybackEnded: () -> Void
 
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        let vc = AVPlayerViewController()
-        vc.showsPlaybackControls = false
-        vc.videoGravity = .resizeAspect
-        vc.view.backgroundColor = .clear
+    func makeUIView(context: Context) -> PlayerView {
+        let view = PlayerView()
+        view.backgroundColor = .clear
+        view.playerLayer.videoGravity = .resizeAspectFill
+        configure(view, context: context)
+        return view
+    }
+
+    func updateUIView(_ view: PlayerView, context: Context) {
+        guard context.coordinator.asset != asset else { return }
+        configure(view, context: context)
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPlaybackEnded: onPlaybackEnded)
+    }
+
+    private func configure(_ view: PlayerView, context: Context) {
+        NotificationCenter.default.removeObserver(context.coordinator)
 
         guard let url = Bundle.main.foldzMascotResourceURL(
             named: asset.videoName,
             subdirectory: asset.videoSubdirectory
         ) else {
             print("[FoldzMascotAnimation] ERROR: video not found at Resources/Mascot/Video/\(asset.videoName)")
-            return vc
+            view.playerLayer.player = nil
+            return
         }
 
         let player = AVPlayer(url: url)
-        vc.player = player
+        player.isMuted = true
+        player.actionAtItemEnd = .pause
+        view.playerLayer.player = player
 
+        context.coordinator.asset = asset
         context.coordinator.player = player
         NotificationCenter.default.addObserver(
             context.coordinator,
@@ -70,17 +87,11 @@ struct FoldzMascotVideoPlayer: UIViewControllerRepresentable {
         )
 
         player.play()
-        return vc
-    }
-
-    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onPlaybackEnded: onPlaybackEnded)
     }
 
     class Coordinator: NSObject {
         let onPlaybackEnded: () -> Void
+        var asset: FoldzMascotAsset?
         weak var player: AVPlayer?
 
         init(onPlaybackEnded: @escaping () -> Void) {
@@ -90,6 +101,16 @@ struct FoldzMascotVideoPlayer: UIViewControllerRepresentable {
         @objc func playerDidFinish() {
             player?.pause()
             onPlaybackEnded()
+        }
+    }
+
+    final class PlayerView: UIView {
+        override static var layerClass: AnyClass {
+            AVPlayerLayer.self
+        }
+
+        var playerLayer: AVPlayerLayer {
+            layer as! AVPlayerLayer
         }
     }
 }
@@ -120,26 +141,32 @@ struct FoldzMascotAnimation: View {
     /// Which animation to play
     let asset: FoldzMascotAsset
 
-    /// Optional width override. Height is derived from 9:16 aspect ratio.
+    /// Optional width override. Height is derived from the cropped illustration viewport.
     var width: CGFloat?
+    var play: Bool = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasFinishedPlaying = false
 
-    /// Aspect ratio of the mascot illustration (9:16)
-    private let aspectRatio: CGFloat = 9.0 / 16.0
+    /// The source files are 9:16 video frames with the illustration in the middle.
+    /// Present them as a wide cropped viewport so the mascot reads at the intended size.
+    private let viewportAspectRatio: CGFloat = 1.05
 
     var body: some View {
         Group {
-            if reduceMotion || hasFinishedPlaying {
+            if reduceMotion || !play || hasFinishedPlaying {
                 referenceImageView
             } else {
                 videoPlayerView
             }
         }
-        .aspectRatio(aspectRatio, contentMode: .fit)
+        .aspectRatio(viewportAspectRatio, contentMode: .fit)
         .frame(width: width)
+        .background(BrandColors.cream)
         .clipped()
+        .onChange(of: asset) { _, _ in
+            hasFinishedPlaying = false
+        }
     }
 
     private var videoPlayerView: some View {
@@ -155,12 +182,11 @@ struct FoldzMascotAnimation: View {
         if let uiImage = loadReferenceImage(asset: asset) {
             Image(uiImage: uiImage)
                 .resizable()
-                .aspectRatio(aspectRatio, contentMode: .fit)
+                .scaledToFill()
         } else {
             // Fallback placeholder — shouldn't appear in production
             Rectangle()
                 .fill(Color.gray.opacity(0.3))
-                .aspectRatio(aspectRatio, contentMode: .fit)
                 .overlay {
                     Text(asset.rawValue)
                         .font(.caption)

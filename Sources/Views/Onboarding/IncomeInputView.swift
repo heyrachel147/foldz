@@ -30,18 +30,18 @@ struct IncomeInputView: View {
 
             // Mascot + Headline
             VStack(spacing: 20) {
-                FoldzMascotAnimation(asset: .peek, width: 160)
+                FoldzMascotAnimation(asset: .peek, width: 300)
 
                 VStack(spacing: 12) {
                     Text("Know what's left before you spend.")
-                        .font(.system(size: 28, weight: .semibold, design: .serif))
-                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        .font(Typography.welcomeHeadline)
+                        .foregroundColor(BrandColors.sageDeep)
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)
 
                     Text("See what's available in each envelope so you can spend with purpose.")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                        .font(Typography.subtitle)
+                        .foregroundColor(BrandColors.sageMid)
                         .multilineTextAlignment(.center)
                         .lineSpacing(6)
                         .padding(.horizontal, 32)
@@ -49,6 +49,28 @@ struct IncomeInputView: View {
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What should we call you?")
+                    .font(Typography.link)
+                    .foregroundColor(BrandColors.sageMid)
+
+                TextField("Your name", text: $userName)
+                    .font(Typography.bodyMedium)
+                    .padding(.horizontal, 14)
+                    .frame(height: 48)
+                    .foregroundColor(BrandColors.sageDeep)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(BrandColors.card(for: .light))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .strokeBorder(BrandColors.divider, lineWidth: 1)
+                            )
+                    )
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 18)
 
             // Income field
             VStack(alignment: .leading, spacing: 8) {
@@ -63,8 +85,8 @@ struct IncomeInputView: View {
                         .foregroundColor(BrandColors.secondaryText(for: colorScheme))
 
                     TextField("0", text: $incomeText)
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                        .font(Typography.heroNumber)
+                        .foregroundColor(BrandColors.sageDeep)
                         .keyboardType(.decimalPad)
                         .focused($isFieldFocused)
                         .multilineTextAlignment(.leading)
@@ -79,11 +101,11 @@ struct IncomeInputView: View {
                 .padding(.vertical, 16)
                 .background(
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(BrandColors.background(for: colorScheme))
+                        .fill(BrandColors.card(for: .light))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .strokeBorder(isFieldFocused ? BrandColors.sage.opacity(0.5) : Color.clear, lineWidth: 1.5)
+                        .strokeBorder(isFieldFocused ? BrandColors.sage.opacity(0.5) : BrandColors.divider, lineWidth: 1.5)
                 )
 
                 Text("per \(selectedPeriod.displayName.lowercased())")
@@ -113,7 +135,7 @@ struct IncomeInputView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 34)
         }
-        .background(BrandColors.background(for: colorScheme))
+        .background(BrandColors.cream)
         .onAppear {
             // Auto-focus the field so the keyboard appears immediately.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -125,6 +147,8 @@ struct IncomeInputView: View {
     private var currencySymbol: String {
         Locale.autoupdatingCurrent.currencySymbol ?? "$"
     }
+
+    @AppStorage(AppSettings.userNameKey) private var userName: String = ""
 }
 
 #Preview {

@@ -82,7 +82,7 @@ struct WelcomeSheet: View {
                     ))
             }
         }
-        .background(BrandColors.background(for: colorScheme))
+        .background(BrandColors.cream)
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
         .interactiveDismissDisabled()
@@ -139,18 +139,18 @@ struct WelcomeSheet: View {
                 Spacer()
 
                 VStack(spacing: 20) {
-                    FoldzMascotAnimation(asset: .rhythm, width: 160)
+                    FoldzMascotAnimation(asset: .rhythm, width: 300)
 
                     VStack(spacing: 12) {
                         Text("Pick your budgeting rhythm.")
-                            .font(.system(size: 28, weight: .semibold, design: .serif))
-                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            .font(Typography.welcomeHeadline)
+                            .foregroundColor(BrandColors.sageDeep)
                             .multilineTextAlignment(.center)
                             .lineSpacing(4)
 
                         Text("Choose what works for you and stick to it with ease.")
-                            .font(.system(size: 15, weight: .regular))
-                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                            .font(Typography.subtitle)
+                            .foregroundColor(BrandColors.sageMid)
                             .multilineTextAlignment(.center)
                             .lineSpacing(6)
                             .padding(.horizontal, 32)
@@ -197,6 +197,7 @@ struct WelcomeSheet: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 34)
             }
+            .background(BrandColors.cream)
         }
     }
 
@@ -205,18 +206,18 @@ struct WelcomeSheet: View {
             Spacer()
 
                 VStack(spacing: 20) {
-                    FoldzMascotAnimation(asset: .ready, width: 140)
+                    FoldzMascotAnimation(asset: .ready, width: 300)
 
                     VStack(spacing: 12) {
                         Text("You're ready.")
-                            .font(.system(size: 28, weight: .semibold, design: .serif))
-                            .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                            .font(Typography.welcomeHeadline)
+                            .foregroundColor(BrandColors.sageDeep)
                             .multilineTextAlignment(.center)
                             .lineSpacing(4)
 
                         Text("Your envelopes are set up. Now let's make progress together.")
-                            .font(.system(size: 15, weight: .regular))
-                            .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                            .font(Typography.subtitle)
+                            .foregroundColor(BrandColors.sageMid)
                             .multilineTextAlignment(.center)
                             .lineSpacing(6)
                             .padding(.horizontal, 32)
@@ -247,6 +248,7 @@ struct WelcomeSheet: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 34)
         }
+        .background(BrandColors.cream)
     }
 
     // MARK: - Step 4: Currency confirmation
@@ -266,15 +268,8 @@ struct WelcomeSheet: View {
         VStack(spacing: 0) {
             Spacer()
 
-            ZStack {
-                Circle()
-                    .fill(BrandColors.sageAccent.opacity(0.18))
-                    .frame(width: 80, height: 80)
-                BrandMascot(.medium, animateBlink: true)
-                    .frame(width: 70, height: 70)
-                    .accessibilityLabel("Foldz mascot")
-            }
-            .padding(.bottom, 20)
+            FoldzMascotAnimation(asset: .ready, width: 220)
+                .padding(.bottom, 20)
 
             Text("Your money, your currency")
                 .font(.system(size: 24, weight: .bold, design: .rounded))

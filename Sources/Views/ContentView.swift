@@ -7,17 +7,16 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var reviewManager = ReviewRequestManager()
     @State private var selectedTab: FoldzMainTab = .home
-    @State private var previousTab: FoldzMainTab = .home
     @State private var showingAddIncome = false
     @State private var showingAddEnvelope = false
     @State private var showingIncomeList = false
     @State private var showingMoveMoney = false
-    @State private var showingAddMenu = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 HomeDashboardView(
+                    selectedTab: $selectedTab,
                     showingAddEnvelope: $showingAddEnvelope
                 )
                 .navigationDestination(for: Envelope.self) { envelope in
@@ -43,9 +42,15 @@ struct ContentView: View {
             .tabItem { Label("Envelopes", systemImage: "envelope") }
             .tag(FoldzMainTab.envelopes)
 
-            Color.clear
-                .tabItem { Label("Add", systemImage: "plus.circle.fill") }
-                .tag(FoldzMainTab.add)
+            NavigationStack {
+                AddActionsView(
+                    showingAddEnvelope: $showingAddEnvelope,
+                    showingAddIncome: $showingAddIncome,
+                    showingMoveMoney: $showingMoveMoney
+                )
+            }
+            .tabItem { Label("Add", systemImage: "plus.circle.fill") }
+            .tag(FoldzMainTab.add)
 
             NavigationStack {
                 ActivityView()
@@ -53,46 +58,17 @@ struct ContentView: View {
             .tabItem { Label("Activity", systemImage: "chart.bar") }
             .tag(FoldzMainTab.activity)
 
-            NavigationStack {
-                SettingsView(showsDoneButton: false)
-                    .environmentObject(budgetStore)
-                    .environmentObject(storeManager)
-            }
+            SettingsView(showsDoneButton: false)
+                .environmentObject(budgetStore)
+                .environmentObject(storeManager)
             .tabItem { Label("Profile", systemImage: "person") }
             .tag(FoldzMainTab.profile)
         }
         .tint(BrandColors.sage)
-        .onChange(of: selectedTab) { _, newValue in
-            if newValue == .add {
-                selectedTab = previousTab
-                showingAddMenu = true
-            } else {
-                previousTab = newValue
-            }
-        }
-        .confirmationDialog("Add", isPresented: $showingAddMenu, titleVisibility: .hidden) {
-            Button("Add Envelope") {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                showingAddEnvelope = true
-            }
-            Button("Add Income") {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                showingAddIncome = true
-            }
-            Button("Move Money") {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                showingMoveMoney = true
-            }
-            Button("View Income") {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                if !onboardingManager.viewIncomeHintDismissed {
-                    onboardingManager.dismissViewIncomeHint()
-                }
-                showingIncomeList = true
-            }
-        }
         .sheet(isPresented: $showingAddIncome) {
-            AddIncomeView()
+            AddIncomeView {
+                selectedTab = .home
+            }
                 .environmentObject(budgetStore)
         }
         .sheet(isPresented: $showingIncomeList) {
@@ -113,6 +89,9 @@ struct ContentView: View {
         )) {
             WelcomeSheet(onDismiss: {
                 onboardingManager.dismissWelcome()
+                if budgetStore.envelopes.contains(where: { !$0.isArchived }) {
+                    selectedTab = .envelopes
+                }
             })
             .environmentObject(budgetStore)
             .environmentObject(storeManager)
@@ -187,11 +166,110 @@ private enum FoldzMainTab: Hashable {
     case home, envelopes, add, activity, profile
 }
 
+private struct AddActionsView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Binding var showingAddEnvelope: Bool
+    @Binding var showingAddIncome: Bool
+    @Binding var showingMoveMoney: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add")
+                .font(Typography.title)
+                .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                .padding(.top, 12)
+
+            AddActionButton(
+                title: "Add income",
+                subtitle: "Put new money into Ready to Assign.",
+                icon: "plus.circle.fill",
+                colorScheme: colorScheme
+            ) {
+                showingAddIncome = true
+            }
+
+            AddActionButton(
+                title: "Create envelope",
+                subtitle: "Give part of your money a purpose.",
+                icon: "envelope.fill",
+                colorScheme: colorScheme
+            ) {
+                showingAddEnvelope = true
+            }
+
+            AddActionButton(
+                title: "Move money",
+                subtitle: "Shift money between envelopes.",
+                icon: "arrow.left.arrow.right",
+                colorScheme: colorScheme
+            ) {
+                showingMoveMoney = true
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .background(BrandColors.background(for: colorScheme))
+        .navigationTitle("Add")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct AddActionButton: View {
+    let title: String
+    let subtitle: String
+    let icon: String
+    let colorScheme: ColorScheme
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(BrandColors.softFill(for: colorScheme))
+                        .frame(width: 42, height: 42)
+                    Image(systemName: icon)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(BrandColors.sage)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(Typography.envelopeName)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                    Text(subtitle)
+                        .font(Typography.subtitle)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(BrandColors.mutedText(for: colorScheme))
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(BrandColors.card(for: colorScheme))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 private struct HomeDashboardView: View {
     @EnvironmentObject var budgetStore: BudgetStore
     @EnvironmentObject var onboardingManager: OnboardingManager
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(AppSettings.userNameKey) private var userName: String = ""
 
+    @Binding var selectedTab: FoldzMainTab
     @Binding var showingAddEnvelope: Bool
     @State private var showingInsights = false
 
@@ -234,6 +312,7 @@ private struct HomeDashboardView: View {
                     }
                 } else {
                     envelopeSummary
+                    spendingNudge
                 }
             }
             .padding(.horizontal, 16)
@@ -338,16 +417,63 @@ private struct HomeDashboardView: View {
         }
     }
 
+    private var spendingNudge: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(BrandColors.sage)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(BrandColors.softFill(for: colorScheme))
+                    )
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Track spending from Envelopes")
+                        .font(Typography.envelopeName)
+                        .foregroundColor(BrandColors.primaryText(for: colorScheme))
+                    Text("Open Envelopes, then tap an envelope to enter a spend.")
+                        .font(Typography.subtitle)
+                        .foregroundColor(BrandColors.secondaryText(for: colorScheme))
+                }
+            }
+
+            Button {
+                selectedTab = .envelopes
+            } label: {
+                Text("Open Envelopes")
+                    .font(Typography.cta)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(BrandColors.sage)
+                    .foregroundColor(BrandColors.cream)
+                    .cornerRadius(8)
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(BrandColors.card(for: colorScheme))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(BrandColors.dividerColor(for: colorScheme), lineWidth: 1)
+                )
+        )
+    }
+
     private var totalLeftToSpend: Decimal {
         budgetStore.totalRemaining > 0 ? budgetStore.totalRemaining : 0
     }
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
+        let trimmedName = userName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let suffix = trimmedName.isEmpty ? "" : ", \(trimmedName)"
         switch hour {
-        case 5..<12: return "Good morning, Mia"
-        case 12..<17: return "Good afternoon, Mia"
-        default: return "Good evening, Mia"
+        case 5..<12: return "Good morning\(suffix)"
+        case 12..<17: return "Good afternoon\(suffix)"
+        default: return "Good evening\(suffix)"
         }
     }
 }

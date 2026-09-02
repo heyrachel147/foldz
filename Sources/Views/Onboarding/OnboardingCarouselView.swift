@@ -33,7 +33,7 @@ struct OnboardingPage {
 private let pages: [OnboardingPage] = [
     OnboardingPage(
         headline: "Know what's left\nbefore you spend.",
-        subtext: "See what's available in each envelope so you can spend with purpose.",
+        subtext: "Start with the money you're budgeting.",
         scene: .peek,
         isLastPage: false
     ),
@@ -84,11 +84,11 @@ struct OnboardingCarouselView: View {
     var body: some View {
         GeometryReader { geometry in
             let screenW = geometry.size.width
-            let safeTop = geometry.safeAreaInsets.top
+            let safeBottom = geometry.safeAreaInsets.bottom
 
             ZStack {
                 // Solid cream background — no gradient seams
-                Color(red: 248/255, green: 243/255, blue: 232/255)
+                BrandColors.cream
                     .ignoresSafeArea()
 
                 // ── Main content: VStack handles spacing, no overlap ──
@@ -96,26 +96,28 @@ struct OnboardingCarouselView: View {
                     Spacer()
 
                     // ── Mascot: ~28% from top, centered ──
-                    let mascotHeight: CGFloat = geometry.size.height * 0.34
                     FoldzMascotAnimation(asset: asset(for: pages[currentPage].scene))
-                        .frame(height: mascotHeight)
+                        .id(currentPage)
+                        .frame(width: min(screenW - 48, 330))
 
                     // ── Headline: Merriweather SemiBold, fixed-height box locks baseline across all frames ──
                     Text(pages[currentPage].headline)
-                        .font(AppFont.heading(36))
-                        .foregroundColor(Color(red: 31/255, green: 58/255, blue: 43/255, opacity: 1.0))
+                        .font(Typography.welcomeHeadline)
+                        .foregroundColor(BrandColors.sageDeep)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
-                        .frame(maxWidth: .infinity, maxHeight: 80, alignment: .center)
-                        .padding(.top, geometry.size.height * 0.05)
+                        .lineSpacing(4)
+                        .frame(maxWidth: screenW - 56, minHeight: 76, alignment: .center)
+                        .padding(.top, 26)
 
                     // ── Subtext: Inter Regular, no background, no line box ──
                     Text(pages[currentPage].subtext)
-                        .font(AppFont.body(15))
-                        .foregroundColor(Color(red: 107/255, green: 111/255, blue: 114/255, opacity: 1.0))
+                        .font(Typography.subtitle)
+                        .foregroundColor(Color(red: 107/255, green: 111/255, blue: 114/255))
                         .multilineTextAlignment(.center)
+                        .lineSpacing(5)
                         .padding(.horizontal, 40)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, 24)
 
                     // ── Dots ──
                     HStack(spacing: 24) {
@@ -127,7 +129,7 @@ struct OnboardingCarouselView: View {
                                 .frame(width: 8, height: 8)
                         }
                     }
-                    .padding(.bottom, geometry.size.height * 0.03)
+                    .padding(.bottom, 24)
 
                     // ── Button: fixed 56pt height, anchored above home indicator ──
                     let buttonHeight: CGFloat = 56
@@ -141,15 +143,15 @@ struct OnboardingCarouselView: View {
                         }
                     } label: {
                         Text(pages[currentPage].isLastPage ? "Let's go" : "Next")
-                            .font(AppFont.button(17))
+                            .font(Typography.toolbarButton)
                             .foregroundColor(.white)
                             .frame(width: screenW - 64, height: buttonHeight)
                             .background(pages[currentPage].isLastPage
-                                ? Color(red: 111/255, green: 162/255, blue: 131/255, opacity: 1.0)  // sage #6FA283
-                                : Color(red: 31/255, green: 58/255, blue: 43/255, opacity: 1.0))  // dark green #1E4D3A
+                                ? BrandColors.sageAccent
+                                : BrandColors.sage)
                             .cornerRadius(16)
                     }
-                    .padding(.bottom, safeTop > 0 ? 34 : 24)
+                    .padding(.bottom, max(safeBottom, 34))
 
                     Spacer()
                         .frame(height: 0)
